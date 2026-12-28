@@ -1,0 +1,19 @@
+{
+  "name": "गोदारा कृषि सॉफ्टवेयर",
+  "short_name": "गोदारा कृषि",
+  "description": "ट्रैक्टर व कृषि कार्य हिसाब-किताब सॉफ्टवेयर",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#15803d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
