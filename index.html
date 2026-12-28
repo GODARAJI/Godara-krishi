@@ -1,0 +1,2432 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>गोदारा कृषि सॉफ्टवेयर</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #166534;
+      --primary-light: #dcfce7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --rose: #dc2626;
+      --rose-bg: #fee2e2;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --blue: #2563eb;
+      --blue-bg: #dbeafe;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif;
+      background: #cbd5e1;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, #14532d, #15803d, #16a34a);
+      color: #fff;
+      padding: 12px 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 12px rgba(20, 83, 45, 0.28);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+    .brand-ico {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.28);
+      display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+    }
+    .brand-name { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; opacity: 0.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hdr-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.18); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 10px;
+      padding: 7px 12px; font-size: 12px; font-weight: 700;
+    }
+    .hdr-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    /* Desktop Top Nav */
+    .desktop-nav { display: none; gap: 6px; padding: 4px 0 10px; overflow-x: auto; }
+    .desktop-nav button {
+      padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.14); white-space: nowrap;
+    }
+    .desktop-nav button.active { background: #fff; color: var(--primary-dark); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14); }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 6px 2px; z-index: 30; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.06);
+    }
+    .mobile-nav button {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 4px 2px; color: var(--muted); font-size: 10px; font-weight: 700;
+    }
+    .mobile-nav button .ico { font-size: 18px; line-height: 1.1; }
+    .mobile-nav button.active { color: var(--primary); }
+
+    @media (min-width: 720px) {
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none; }
+      .main-content { padding-bottom: 24px !important; }
+    }
+
+    .main-content { flex: 1; padding: 14px 14px 86px; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Cards & Grids */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px; box-shadow: var(--shadow); }
+    .stat-card.green { background: #ecfdf5; border-color: #a7f3d0; }
+    .stat-card.rose { background: #fef2f2; border-color: #fecaca; }
+    .stat-card.amber { background: #fffbeb; border-color: #fde68a; }
+    .stat-card.blue { background: #eff6ff; border-color: #bfdbfe; }
+    .stat-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .stat-val { font-size: 18px; font-weight: 800; margin-top: 2px; color: var(--text); }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      transition: transform 0.1s; text-decoration: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-soft { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+    .btn-soft-green { background: var(--primary-light); color: var(--primary-dark); border: 1px solid #86efac; }
+    .btn-soft-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid #93c5fd; }
+    .btn-soft-rose { background: var(--rose-bg); color: var(--rose); border: 1px solid #fca5a5; }
+    .btn-soft-amber { background: var(--amber-bg); color: #92400e; border: 1px solid #fcd34d; }
+    .btn-sm { padding: 6px 10px; font-size: 11px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .input, .select {
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-size: 13px; background: #fff; color: var(--text); outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.14); }
+    .label { display: block; font-size: 11px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .fg { margin-bottom: 11px; }
+
+    .seg-bar { display: flex; background: #f1f5f9; padding: 4px; border-radius: 11px; border: 1px solid var(--border); gap: 4px; }
+    .seg-btn { flex: 1; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--muted); transition: all 0.15s; }
+    .seg-btn.active { background: var(--primary); color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+
+    .preset-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .preset-pill {
+      padding: 5px 11px; border-radius: 999px; background: #f1f5f9; border: 1px solid var(--border);
+      font-size: 11px; font-weight: 700; color: #334155; white-space: nowrap;
+    }
+    .preset-pill:hover { background: var(--primary-light); color: var(--primary-dark); }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; vertical-align: middle; }
+    .b-green { background: var(--primary-light); color: var(--primary-dark); }
+    .b-rose { background: var(--rose-bg); color: var(--rose); }
+    .b-amber { background: var(--amber-bg); color: #92400e; }
+    .b-blue { background: var(--blue-bg); color: var(--blue); }
+    .b-purple { background: var(--purple-bg); color: var(--purple); }
+
+    .list-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; flex-wrap: wrap;
+    }
+    .list-item.clickable { cursor: pointer; }
+    .list-item.clickable:hover { box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 800; color: #475569; font-size: 11px; }
+    .text-right { text-align: right; }
+    .text-green { color: var(--primary); }
+    .text-rose { color: var(--rose); }
+    .text-amber { color: var(--amber); }
+
+    .empty-box {
+      background: #fff; border: 1px dashed #cbd5e1; border-radius: 14px;
+      padding: 24px 16px; text-align: center; color: var(--muted); font-size: 13px;
+    }
+
+    .hm-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 11px; padding: 10px; margin-bottom: 11px; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+      display: flex; align-items: flex-end; justify-content: center; z-index: 50;
+    }
+    @media (min-width: 600px) { .modal-bg { align-items: center; padding: 16px; } }
+    .modal-box {
+      background: #fff; width: 100%; max-width: 580px; max-height: 92vh; overflow-y: auto;
+      border-radius: 20px 20px 0 0; padding: 18px; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+    }
+    @media (min-width: 600px) { .modal-box { border-radius: 18px; } }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 16px; font-weight: 800; }
+    .modal-close { width: 32px; height: 32px; border-radius: 8px; background: #f1f5f9; font-weight: 800; color: #475569; }
+
+    /* Bill Preview Modal Canvas Display */
+    .preview-pages {
+      display: flex; flex-direction: column; gap: 12px; align-items: center;
+      background: #e2e8f0; padding: 12px; border-radius: 12px; max-height: 58vh; overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .preview-pages img {
+      width: 100%; max-width: 520px; height: auto; border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18); background: #fff; display: block;
+    }
+
+    /* WhatsApp Share Option Cards */
+    .wa-opt-btn {
+      width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
+      padding: 13px 14px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: #fff; transition: all 0.15s;
+    }
+    .wa-opt-btn:hover { border-color: var(--primary); background: #f0fdf4; }
+    .wa-opt-ico {
+      width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center;
+      justify-content: center; font-size: 20px; flex-shrink: 0;
+    }
+
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 11px;
+    }
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background: #cbd5e1; border-radius: 24px; transition: 0.2s; }
+    .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.2s; }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; z-index: 95; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26);
+      max-width: 92vw; text-align: center;
+    }
+
+    /* Fallback Print Container */
+    #print-area { display: none; padding: 0; background: #fff; }
+    #print-area img { width: 100%; height: auto; page-break-after: always; display: block; }
+    @media print {
+      body { background: #fff !important; }
+      .app-shell, .modal-bg, .toast { display: none !important; }
+      #print-area { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- ==================== HEADER ==================== -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand" id="brandClick">
+          <div class="brand-ico">🚜</div>
+          <div style="min-width:0;">
+            <div id="hdrBizName" class="brand-name">गोदारा कृषि सॉफ्टवेयर</div>
+            <div id="hdrSub" class="brand-sub" data-i18n="appSub">गोदारा कृषि सॉफ्टवेयर • कृषि कार्य हिसाब</div>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button id="quickLangBtn" class="hdr-btn">EN</button>
+          <button id="openSettingsBtn" class="hdr-btn" data-i18n-title="settingsTitle">⚙️</button>
+        </div>
+      </div>
+
+      <!-- Desktop Top Nav -->
+      <nav class="desktop-nav" id="desktopNav">
+        <button class="active" data-tab="dashboard" data-i18n="tabDash">📊 डैशबोर्ड</button>
+        <button data-tab="work" data-i18n="tabWork">🚜 काम</button>
+        <button data-tab="farmers" data-i18n="tabFarmers">👨‍🌾 किसान/ग्राहक</button>
+        <button data-tab="equipment" data-i18n="tabEquip">⚙️ उपकरण</button>
+        <button id="dNavExp" data-tab="expenses" data-i18n="tabExp">⛽ डीजल/खर्च</button>
+        <button data-tab="reports" data-i18n="tabReports">📑 रिपोर्ट</button>
+      </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="main-content">
+
+      <!-- TAB 1: DASHBOARD -->
+      <section id="view-dashboard" class="stack">
+        <div class="grid-5">
+          <div class="stat-card blue"><div class="stat-lbl" data-i18n="totWork">कुल काम</div><div id="kpiWork" class="stat-val">₹0</div></div>
+          <div class="stat-card green"><div class="stat-lbl" data-i18n="totRecv">प्राप्त भुगतान</div><div id="kpiRecv" class="stat-val text-green">₹0</div></div>
+          <div class="stat-card rose"><div class="stat-lbl" data-i18n="totPending">कुल बकाया</div><div id="kpiDue" class="stat-val text-rose">₹0</div></div>
+          <div class="stat-card amber"><div class="stat-lbl" data-i18n="totExp">डीजल व खर्च</div><div id="kpiExp" class="stat-val text-amber">₹0</div></div>
+          <div class="stat-card green"><div class="stat-lbl" data-i18n="netProfit">शुद्ध लाभ</div><div id="kpiNet" class="stat-val text-green">₹0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:10px;" data-i18n="quickActions">त्वरित कार्य</div>
+          <div class="grid-4">
+            <button class="btn btn-primary" id="qaAddWork" data-i18n="addWorkBtn">+ नया काम</button>
+            <button class="btn btn-soft-green" id="qaAddPay" data-i18n="addPayBtn">+ भुगतान</button>
+            <button class="btn btn-soft-blue" id="qaAddFarmer" data-i18n="addPartyBtn">+ किसान/ग्राहक</button>
+            <button class="btn btn-soft-amber" id="qaLoadSample" data-i18n="loadSampleBtn">⚡ सैंपल डेटा</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title" data-i18n="recentWorkHead">हाल के काम</span>
+              <button class="btn btn-soft btn-sm" id="qaAllWork" data-i18n="viewAll">सभी देखें</button>
+            </div>
+            <div id="dashRecentWork" class="stack"></div>
+          </div>
+          <div class="card">
+            <div class="sec-head">
+              <span class="sec-title" data-i18n="pendingPartiesHead">बकाया किसान / ग्राहक</span>
+              <button class="btn btn-soft btn-sm" id="qaAllFarmers" data-i18n="viewAll">सभी देखें</button>
+            </div>
+            <div id="dashPendingFarmers" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WORK ENTRY -->
+      <section id="view-work" class="stack hidden">
+        <div class="card">
+          <div class="sec-head">
+            <span class="sec-title" data-i18n="workListHead">किए गए काम की सूची</span>
+            <button class="btn btn-primary btn-sm" id="btnAddWork" data-i18n="addWorkBtn">+ नया काम</button>
+          </div>
+          <div class="grid-2">
+            <input type="text" id="workSearch" class="input" data-i18n-placeholder="searchWorkPh" placeholder="किसान/ग्राहक, उपकरण या खेत खोजें..." />
+            <input type="date" id="workDateFilter" class="input" />
+          </div>
+        </div>
+        <div id="workList" class="stack"></div>
+      </section>
+
+      <!-- TAB 3: PARTIES (FARMERS & CUSTOMERS) -->
+      <section id="view-farmers" class="stack hidden">
+        <div class="card stack">
+          <div class="sec-head" style="margin-bottom:0;">
+            <input type="text" id="farmerSearch" class="input" style="flex:1;min-width:180px;" data-i18n-placeholder="searchPartyPh" placeholder="नाम, गाँव या मोबाइल खोजें..." />
+            <button class="btn btn-primary btn-sm" id="btnAddFarmer" data-i18n="addPartyBtn">+ किसान/ग्राहक</button>
+          </div>
+          <!-- Party Type Filter -->
+          <div class="seg-bar">
+            <button class="seg-btn active" data-ptypefilter="all" data-i18n="optAll">सभी</button>
+            <button class="seg-btn" data-ptypefilter="farmer" data-i18n="typeFarmer">👨‍🌾 किसान</button>
+            <button class="seg-btn" data-ptypefilter="customer" data-i18n="typeCustomer">👤 ग्राहक</button>
+          </div>
+          <!-- Balance Filter -->
+          <div class="seg-bar">
+            <button class="seg-btn active" data-ffilter="all" data-i18n="optAll">सभी</button>
+            <button class="seg-btn" data-ffilter="due" data-i18n="dueLbl">बकाया</button>
+            <button class="seg-btn" data-ffilter="settled" data-i18n="settledLbl">चुकता</button>
+          </div>
+        </div>
+        <div id="farmersList" class="stack"></div>
+      </section>
+
+      <!-- TAB 4: EQUIPMENT & RATES -->
+      <section id="view-equipment" class="stack hidden">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="sec-title" data-i18n="equipHead">उपकरण व डिफ़ॉल्ट रेट</div>
+            <div style="font-size:11px;color:var(--muted);" data-i18n="equipSub">काम दर्ज करते समय ये रेट अपने-आप भर जाएंगे</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-soft-green btn-sm" id="btnSyncEquip" data-i18n="syncEquipBtn">🔄 डिफ़ॉल्ट उपकरण सिंक</button>
+            <button class="btn btn-primary btn-sm" id="btnAddEquip" data-i18n="addEquipBtn">+ नया उपकरण</button>
+          </div>
+        </div>
+        <div id="equipmentList" class="stack"></div>
+      </section>
+
+      <!-- TAB 5: DIESEL & EXPENSES -->
+      <section id="view-expenses" class="stack hidden">
+        <div class="card">
+          <div class="sec-head">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label class="label" style="margin:0;" data-i18n="monthLbl">महीना:</label>
+              <input type="month" id="expMonthFilter" class="input" style="width:auto;padding:6px 10px;" />
+            </div>
+            <button class="btn btn-rose btn-sm" id="btnAddExp" data-i18n="addExpBtn">+ खर्च जोड़ें</button>
+          </div>
+          <div class="grid-2">
+            <div class="stat-card amber"><div class="stat-lbl" data-i18n="dieselLtrLbl">कुल डीजल (लीटर)</div><div id="expSumLtr" class="stat-val text-amber">0 L</div></div>
+            <div class="stat-card rose"><div class="stat-lbl" data-i18n="totExp">कुल खर्च</div><div id="expSumAmt" class="stat-val text-rose">₹0</div></div>
+          </div>
+        </div>
+        <div id="expensesList" class="stack"></div>
+      </section>
+
+      <!-- TAB 6: REPORTS & STATEMENT -->
+      <section id="view-reports" class="stack hidden">
+        <div class="card">
+          <div class="sec-head">
+            <span class="sec-title" data-i18n="repFilters">रिपोर्ट व स्टेटमेंट फ़िल्टर</span>
+            <button class="btn btn-soft-rose btn-sm" id="btnResetRep" data-i18n="resetBtn">रीसेट</button>
+          </div>
+          <div class="grid-2 fg">
+            <div><label class="label" data-i18n="fromDate">से तारीख</label><input type="date" id="repFrom" class="input" /></div>
+            <div><label class="label" data-i18n="toDate">तक तारीख</label><input type="date" id="repTo" class="input" /></div>
+          </div>
+          <div class="preset-row fg">
+            <button class="preset-pill" data-preset="today" data-i18n="preToday">आज</button>
+            <button class="preset-pill" data-preset="week" data-i18n="preWeek">इस सप्ताह</button>
+            <button class="preset-pill" data-preset="thisMonth" data-i18n="preThisM">इस माह</button>
+            <button class="preset-pill" data-preset="lastMonth" data-i18n="preLastM">पिछला माह</button>
+            <button class="preset-pill" data-preset="all" data-i18n="optAll">सभी</button>
+          </div>
+          <div class="grid-2 fg">
+            <div>
+              <label class="label" data-i18n="typeLbl">प्रकार</label>
+              <select id="repType" class="select">
+                <option value="all" data-i18n="optAll">सभी</option>
+                <option value="work" data-i18n="optWork">काम</option>
+                <option value="payment" data-i18n="optPay">भुगतान</option>
+                <option value="expense" data-i18n="optExp">खर्च</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" data-i18n="partyTypeLbl">पार्टी प्रकार</label>
+              <select id="repPartyType" class="select">
+                <option value="all" data-i18n="optAll">सभी</option>
+                <option value="farmer" data-i18n="typeFarmer">👨‍🌾 किसान</option>
+                <option value="customer" data-i18n="typeCustomer">👤 ग्राहक</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2 fg">
+            <div><label class="label" data-i18n="partyLbl">किसान / ग्राहक</label><select id="repFarmer" class="select"></select></div>
+            <div><label class="label" data-i18n="equipLbl">उपकरण</label><select id="repEquip" class="select"></select></div>
+          </div>
+          <div class="grid-3">
+            <button class="btn btn-primary btn-sm" id="btnPdfRep" data-i18n="repPdfBtn">📄 रिपोर्ट PDF</button>
+            <button class="btn btn-soft-blue btn-sm" id="btnCsvRep" data-i18n="csvBtn">📊 CSV</button>
+            <button class="btn btn-soft-green btn-sm" id="btnWaRep" data-i18n="waBtn">💬 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="stat-card blue"><div class="stat-lbl" data-i18n="optWork">काम</div><div id="rWork" class="stat-val">₹0</div></div>
+          <div class="stat-card green"><div class="stat-lbl" data-i18n="optPay">भुगतान</div><div id="rPay" class="stat-val text-green">₹0</div></div>
+          <div class="stat-card rose"><div class="stat-lbl" data-i18n="optExp">खर्च</div><div id="rExp" class="stat-val text-rose">₹0</div></div>
+          <div class="stat-card amber"><div class="stat-lbl" data-i18n="netProfit">शुद्ध लाभ</div><div id="rNet" class="stat-val">₹0</div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="dateLbl">तारीख</th>
+                <th data-i18n="typeLbl">प्रकार</th>
+                <th data-i18n="detailsCol">विवरण</th>
+                <th class="text-right" data-i18n="qtyCol">मात्रा</th>
+                <th class="text-right" data-i18n="amtLbl">राशि (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="repTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-nav" id="mobileNav">
+      <button class="active" data-tab="dashboard"><span class="ico">📊</span><span data-i18n="mDash">डैशबोर्ड</span></button>
+      <button data-tab="work"><span class="ico">🚜</span><span data-i18n="mWork">काम</span></button>
+      <button data-tab="farmers"><span class="ico">👨‍🌾</span><span data-i18n="mParties">खाता</span></button>
+      <button data-tab="equipment"><span class="ico">⚙️</span><span data-i18n="mEquip">उपकरण</span></button>
+      <button id="mNavExp" data-tab="expenses"><span class="ico">⛽</span><span data-i18n="mExp">खर्च</span></button>
+      <button data-tab="reports"><span class="ico">📑</span><span data-i18n="mRep">रिपोर्ट</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: WHATSAPP FORMAT CHOOSER ==================== -->
+  <div id="waShareModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-head">
+        <div class="modal-title" data-i18n="waModalTitle">💬 WhatsApp पर भेजें</div>
+        <button class="modal-close" data-close="waShareModal">✕</button>
+      </div>
+      <div class="fg">
+        <label class="label" data-i18n="waPhoneLbl">मोबाइल नंबर (वैकल्पिक — खाली छोड़ने पर कॉन्टैक्ट चुनें)</label>
+        <input type="tel" id="waModalPhone" class="input" placeholder="9829012345" />
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:8px;" data-i18n="waChooseFmt">भेजने का माध्यम चुनें:</div>
+      <div class="stack">
+        <button class="wa-opt-btn" id="waSendTextBtn">
+          <div class="wa-opt-ico" style="background:#dcfce7;color:#15803d;">📝</div>
+          <div>
+            <div style="font-size:14px;font-weight:800;" data-i18n="waOptTextTitle">टेक्स्ट मैसेज (Text)</div>
+            <div style="font-size:11px;color:var(--muted);" data-i18n="waOptTextSub">सीधे WhatsApp चैट में हिसाब का मैसेज भेजें</div>
+          </div>
+        </button>
+        <button class="wa-opt-btn" id="waSendPdfBtn">
+          <div class="wa-opt-ico" style="background:#fee2e2;color:#dc2626;">📄</div>
+          <div>
+            <div style="font-size:14px;font-weight:800;" data-i18n="waOptPdfTitle">पीडीएफ फाइल (PDF)</div>
+            <div style="font-size:11px;color:var(--muted);" data-i18n="waOptPdfSub">A4 PDF बिल शेयर या डाउनलोड करके WhatsApp पर भेजें</div>
+          </div>
+        </button>
+        <button class="wa-opt-btn" id="waSendPngBtn">
+          <div class="wa-opt-ico" style="background:#dbeafe;color:#2563eb;">🖼️</div>
+          <div>
+            <div style="font-size:14px;font-weight:800;" data-i18n="waOptPngTitle">फोटो / इमेज (PNG Photo)</div>
+            <div style="font-size:11px;color:var(--muted);" data-i18n="waOptPngSub">बिल की साफ़ फोटो शेयर या सेव करके WhatsApp पर भेजें</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IN-APP BILL PREVIEW & PDF ==================== -->
+  <div id="billPreviewModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head">
+        <div id="bpTitle" class="modal-title" data-i18n="billPreviewTitle">बिल प्रीव्यू (PDF / इमेज)</div>
+        <button class="modal-close" data-close="billPreviewModal">✕</button>
+      </div>
+      <div id="bpPagesContainer" class="preview-pages"></div>
+      <div class="grid-2 fg">
+        <button class="btn btn-primary" id="bpDownloadPdfBtn" data-i18n="downloadPdfBtn">📄 PDF डाउनलोड करें</button>
+        <button class="btn btn-soft-blue" id="bpDownloadPngBtn" data-i18n="downloadPngBtn">🖼️ इमेज (PNG) सेव करें</button>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-soft-green btn-sm" id="bpWaBtn" data-i18n="waBtn">💬 WhatsApp पर भेजें</button>
+        <button class="btn btn-soft btn-sm" id="bpPrintBtn" data-i18n="printFallbackBtn">🖨️ प्रिंट करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WORK ENTRY ==================== -->
+  <div id="workModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="workModalTitle" class="modal-title"></div>
+        <button class="modal-close" data-close="workModal">✕</button>
+      </div>
+      <form id="workForm">
+        <input type="hidden" id="wfId" />
+        <div class="grid-2 fg">
+          <div><label class="label" data-i18n="dateLbl">तारीख</label><input type="date" id="wfDate" class="input" required /></div>
+          <div>
+            <label class="label" style="display:flex;justify-content:space-between;">
+              <span><span data-i18n="partyLbl">किसान / ग्राहक</span> *</span>
+              <button type="button" id="wfQuickFarmerBtn" style="color:var(--primary);font-size:11px;font-weight:800;" data-i18n="addPartyBtn">+ नया</button>
+            </label>
+            <select id="wfFarmer" class="select" required></select>
+          </div>
+        </div>
+        <div class="grid-2 fg">
+          <div><label class="label"><span data-i18n="equipLbl">उपकरण</span> *</label><select id="wfEquip" class="select" required></select></div>
+          <div>
+            <label class="label" data-i18n="unitLbl">इकाई (Unit)</label>
+            <select id="wfUnit" class="select">
+              <option value="bigha" data-i18n="uBigha">बीघा (Bigha)</option>
+              <option value="acre" data-i18n="uAcre">एकड़ (Acre)</option>
+              <option value="hour" data-i18n="uHour">घंटा (Hour)</option>
+              <option value="trip" data-i18n="uTrip">ट्रिप (Trip)</option>
+              <option value="fixed" data-i18n="uFixed">फिक्स्ड (Fixed)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="hmCalcBox" class="hm-box hidden">
+          <div style="font-size:11px;font-weight:800;color:var(--blue);margin-bottom:6px;" data-i18n="hmTitle">⏱️ घंटा-मिनट कैलकुलेटर (स्वचालित)</div>
+          <div class="grid-2">
+            <div><label class="label" data-i18n="hoursLbl">घंटे (Hours)</label><input type="number" id="wfHrs" class="input" min="0" step="1" value="1" /></div>
+            <div><label class="label" data-i18n="minsLbl">मिनट (Minutes)</label><input type="number" id="wfMins" class="input" min="0" max="59" step="1" value="0" /></div>
+          </div>
+        </div>
+
+        <div class="grid-2 fg">
+          <div><label class="label"><span data-i18n="qtyCol">मात्रा</span> *</label><input type="number" id="wfQty" class="input" min="0.01" step="any" required /></div>
+          <div><label class="label"><span data-i18n="rateLbl">रेट (₹)</span> *</label><input type="number" id="wfRate" class="input" min="1" step="any" required /></div>
+        </div>
+
+        <div class="stat-card green fg" style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="stat-lbl" data-i18n="totAmtLbl">कुल राशि</span>
+          <span id="wfTotalPreview" style="font-size:20px;font-weight:800;color:var(--primary);">₹0</span>
+        </div>
+
+        <div id="wfPaidNowWrap" class="fg">
+          <label class="label" data-i18n="paidNowLbl">तुरंत प्राप्त भुगतान (Paid Now ₹ - वैकल्पिक)</label>
+          <input type="number" id="wfPaidNow" class="input" min="0" step="any" placeholder="0" />
+        </div>
+        <div class="fg">
+          <label class="label" data-i18n="noteFieldLbl">नोट / खेत का नाम (वैकल्पिक)</label>
+          <input type="text" id="wfNote" class="input" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="saveBtn">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PARTY FORM (FARMER OR CUSTOMER) ==================== -->
+  <div id="farmerModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="farmerModalTitle" class="modal-title"></div>
+        <button class="modal-close" data-close="farmerModal">✕</button>
+      </div>
+      <form id="farmerForm">
+        <input type="hidden" id="ffId" />
+        <input type="hidden" id="ffType" value="farmer" />
+        <div class="fg">
+          <label class="label" data-i18n="partyTypeLbl">प्रकार चुनें (किसान या ग्राहक)</label>
+          <div class="seg-bar">
+            <button type="button" class="seg-btn active" id="ffTypeFarmer" data-i18n="typeFarmer">👨‍🌾 किसान</button>
+            <button type="button" class="seg-btn" id="ffTypeCustomer" data-i18n="typeCustomer">👤 ग्राहक</button>
+          </div>
+        </div>
+        <div class="fg"><label class="label"><span data-i18n="nameLbl">नाम</span> *</label><input type="text" id="ffName" class="input" required /></div>
+        <div class="grid-2 fg">
+          <div><label class="label" data-i18n="phoneLbl">मोबाइल</label><input type="tel" id="ffPhone" class="input" /></div>
+          <div><label class="label" data-i18n="villageLbl">गाँव / पता</label><input type="text" id="ffVillage" class="input" /></div>
+        </div>
+        <div class="fg"><label class="label" data-i18n="openingBalLbl">पुराना बकाया / ओपनिंग बैलेंस (₹)</label><input type="number" id="ffOpening" class="input" step="any" value="0" /></div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="saveBtn">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PARTY LEDGER ==================== -->
+  <div id="ledgerModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:640px;">
+      <div class="modal-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="ledName" class="modal-title"></span>
+            <span id="ledTypeBadge" class="badge b-green"></span>
+          </div>
+          <div id="ledMeta" style="font-size:12px;color:var(--muted);"></div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="ledEditBtn" class="btn btn-soft-blue btn-sm" data-i18n="editBtn">एडिट</button>
+          <button id="ledDelBtn" class="btn btn-soft-rose btn-sm" data-i18n="delBtn">डिलीट</button>
+          <button class="modal-close" data-close="ledgerModal">✕</button>
+        </div>
+      </div>
+
+      <div class="grid-3 fg">
+        <div class="stat-card blue"><div class="stat-lbl" data-i18n="totWork">कुल काम</div><div id="ledWork" class="stat-val" style="font-size:16px;">₹0</div></div>
+        <div class="stat-card green"><div class="stat-lbl" data-i18n="totRecv">कुल जमा</div><div id="ledPaid" class="stat-val text-green" style="font-size:16px;">₹0</div></div>
+        <div class="stat-card rose"><div class="stat-lbl" data-i18n="dueLbl">बकाया</div><div id="ledBal" class="stat-val text-rose" style="font-size:16px;">₹0</div></div>
+      </div>
+
+      <div class="card fg" style="padding:10px;background:#f8fafc;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);" data-i18n="dateRangeLbl">तारीख रेंज फ़िल्टर</span>
+          <button class="btn btn-soft btn-sm" id="ledClearRange" data-i18n="clearBtn">साफ़ करें</button>
+        </div>
+        <div class="grid-2">
+          <input type="date" id="ledFrom" class="input" style="padding:6px 8px;" />
+          <input type="date" id="ledTo" class="input" style="padding:6px 8px;" />
+        </div>
+      </div>
+
+      <div class="grid-2 fg">
+        <button class="btn btn-primary btn-sm" id="ledPdfBtn" data-i18n="billPdfBtn">📄 बिल PDF डाउनलोड</button>
+        <button class="btn btn-soft-blue btn-sm" id="ledPreviewBtn" data-i18n="billPreviewBtn">👁️ बिल प्रीव्यू</button>
+      </div>
+      <div class="grid-3 fg">
+        <button class="btn btn-soft btn-sm" id="ledAddWorkBtn" data-i18n="addWorkBtn">+ काम</button>
+        <button class="btn btn-soft-green btn-sm" id="ledAddPayBtn" data-i18n="recvPayBtn">+ भुगतान ₹</button>
+        <button class="btn btn-soft-green btn-sm" id="ledWaBtn" data-i18n="waBtn">💬 WhatsApp</button>
+      </div>
+
+      <div id="ledTxList" class="stack"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PAYMENT ==================== -->
+  <div id="payModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="payModalTitle" class="modal-title"></div>
+        <button class="modal-close" data-close="payModal">✕</button>
+      </div>
+      <form id="payForm">
+        <input type="hidden" id="pfId" />
+        <div class="fg"><label class="label"><span data-i18n="partyLbl">किसान / ग्राहक</span> *</label><select id="pfFarmer" class="select" required></select></div>
+        <div class="grid-2 fg">
+          <div><label class="label" data-i18n="dateLbl">तारीख</label><input type="date" id="pfDate" class="input" required /></div>
+          <div><label class="label"><span data-i18n="amtLbl">राशि (₹)</span> *</label><input type="number" id="pfAmt" class="input" min="1" step="any" required style="font-weight:800;" /></div>
+        </div>
+        <div class="grid-2 fg">
+          <div><label class="label" data-i18n="modeLbl">माध्यम</label><select id="pfMode" class="select"><option>Cash</option><option>UPI</option><option>Bank</option></select></div>
+          <div><label class="label" data-i18n="noteLbl">नोट</label><input type="text" id="pfNote" class="input" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="saveBtn">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EQUIPMENT ==================== -->
+  <div id="equipModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="equipModalTitle" class="modal-title"></div>
+        <button class="modal-close" data-close="equipModal">✕</button>
+      </div>
+      <form id="equipForm">
+        <input type="hidden" id="efId" />
+        <div class="fg"><label class="label"><span data-i18n="equipNameLbl">उपकरण का नाम</span> *</label><input type="text" id="efName" class="input" required /></div>
+        <div class="grid-2 fg">
+          <div>
+            <label class="label" data-i18n="unitLbl">डिफ़ॉल्ट इकाई</label>
+            <select id="efUnit" class="select">
+              <option value="bigha" data-i18n="uBigha">बीघा (Bigha)</option>
+              <option value="acre" data-i18n="uAcre">एकड़ (Acre)</option>
+              <option value="hour" data-i18n="uHour">घंटा (Hour)</option>
+              <option value="trip" data-i18n="uTrip">ट्रिप (Trip)</option>
+              <option value="fixed" data-i18n="uFixed">फिक्स्ड (Fixed)</option>
+            </select>
+          </div>
+          <div><label class="label"><span data-i18n="rateLbl">डिफ़ॉल्ट रेट (₹)</span> *</label><input type="number" id="efRate" class="input" min="1" step="any" required /></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" data-i18n="saveBtn">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPENSE ==================== -->
+  <div id="expModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div id="expModalTitle" class="modal-title"></div>
+        <button class="modal-close" data-close="expModal">✕</button>
+      </div>
+      <form id="expForm">
+        <input type="hidden" id="xfId" />
+        <div class="grid-2 fg">
+          <div><label class="label" data-i18n="dateLbl">तारीख</label><input type="date" id="xfDate" class="input" required /></div>
+          <div>
+            <label class="label" data-i18n="catLbl">श्रेणी</label>
+            <select id="xfCat" class="select">
+              <option value="diesel" data-i18n="cDiesel">⛽ डीजल (Diesel)</option>
+              <option value="repair" data-i18n="cRepair">🔧 रिपेयर / सर्विस</option>
+              <option value="driver" data-i18n="cDriver">👨‍✈️ ड्राइवर मजदूरी</option>
+              <option value="other" data-i18n="cOther">📝 अन्य खर्च</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2 fg">
+          <div><label class="label"><span data-i18n="amtLbl">राशि (₹)</span> *</label><input type="number" id="xfAmt" class="input" min="1" step="any" required /></div>
+          <div id="xfLitersWrap"><label class="label" data-i18n="litersLbl">डीजल (लीटर)</label><input type="number" id="xfLiters" class="input" min="0" step="any" /></div>
+        </div>
+        <div class="fg"><label class="label" data-i18n="noteLbl">नोट</label><input type="text" id="xfNote" class="input" /></div>
+        <button type="submit" class="btn btn-rose btn-block" data-i18n="saveBtn">सेव करें</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS ==================== -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" data-i18n="settingsTitle">सेटिंग्स और बैकअप</div>
+        <button class="modal-close" data-close="settingsModal">✕</button>
+      </div>
+      <div class="stack">
+        <div class="switch-row">
+          <span style="font-size:13px;font-weight:700;" data-i18n="langLbl">भाषा / Language</span>
+          <div class="seg-bar" style="width:150px;">
+            <button id="setLangHi" class="seg-btn active">हिन्दी</button>
+            <button id="setLangEn" class="seg-btn">English</button>
+          </div>
+        </div>
+        <div><label class="label" data-i18n="bizNameLbl">व्यवसाय / ट्रैक्टर का नाम</label><input type="text" id="setBizName" class="input" /></div>
+        <div class="grid-2">
+          <div><label class="label" data-i18n="ownerLbl">मालिक का नाम</label><input type="text" id="setOwner" class="input" /></div>
+          <div><label class="label" data-i18n="phoneLbl">मोबाइल</label><input type="tel" id="setPhone" class="input" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label class="label" data-i18n="addrLbl">गाँव / पता</label><input type="text" id="setAddr" class="input" /></div>
+          <div><label class="label" data-i18n="tractorNoLbl">ट्रैक्टर नंबर</label><input type="text" id="setTractorNo" class="input" placeholder="RJ-10-RA-0001" /></div>
+        </div>
+        <button class="btn btn-primary btn-block" id="btnSaveSettings" data-i18n="saveSetBtn">सेटिंग्स सेव करें</button>
+
+        <div class="switch-row">
+          <span style="font-size:12px;font-weight:700;" data-i18n="togExp">डीजल व खर्च मॉड्यूल</span>
+          <label class="switch"><input type="checkbox" id="togExp" /><span class="slider"></span></label>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn btn-soft-blue btn-sm" id="btnExportJson" data-i18n="backupDown">बैकअप डाउनलोड</button>
+          <label class="btn btn-soft-green btn-sm" style="cursor:pointer;">
+            <span data-i18n="backupRest">बैकअप रिस्टोर</span>
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+          </label>
+        </div>
+        <button class="btn btn-soft-amber btn-block btn-sm" id="btnLoadSampleSet" data-i18n="loadSampleBtn">⚡ सैंपल डेटा लोड करें</button>
+        <button class="btn btn-soft-rose btn-block btn-sm" id="btnResetAll" data-i18n="resetAllBtn">सारा डेटा रीसेट करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ==================== -->
+  <div id="confirmModal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:340px;text-align:center;">
+      <div id="confTitle" style="font-size:16px;font-weight:800;margin-bottom:6px;"></div>
+      <div id="confMsg" style="font-size:12px;color:var(--muted);margin-bottom:16px;"></div>
+      <div class="grid-2">
+        <button class="btn btn-soft" data-close="confirmModal" data-i18n="cancelBtn">रद्द करें</button>
+        <button id="confOkBtn" class="btn btn-rose" data-i18n="confirmOkBtn">हाँ, आगे बढ़ें</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="print-area"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORE_KEY = 'godara_tractor_solutions_v1';
+      const MIGRATE_KEYS = ['godara_tractor_solutions_v2', 'mera_tractor_khata_v1'];
+
+      const DEFAULT_EQUIPMENT = [
+        { id: 'eq_cultivator', name: 'कल्टीवेटर (Cultivator)', unit: 'bigha', rate: 400 },
+        { id: 'eq_rotavator', name: 'रोटावेटर (Rotavator)', unit: 'hour', rate: 900 },
+        { id: 'eq_harrow', name: 'हैरो (Disc Harrow)', unit: 'bigha', rate: 400 },
+        { id: 'eq_suhaga', name: 'सुहागा (Leveller)', unit: 'bigha', rate: 600 },
+        { id: 'eq_karaha', name: 'कराहा (Land Leveller)', unit: 'hour', rate: 500 },
+        { id: 'eq_reaper', name: 'रीपर (Reaper)', unit: 'bigha', rate: 100 },
+        { id: 'eq_spray', name: 'स्प्रे ढोलकी/टंकी (Spray Tank)', unit: 'bigha', rate: 1000 },
+        { id: 'eq_digger', name: 'खड्डा मशीन (Hole Digger)', unit: 'fixed', rate: 1000 },
+        { id: 'eq_gn_filter', name: 'मूंगफली चाल (Groundnut Filter)', unit: 'bigha', rate: 1500 },
+        { id: 'eq_gn_cutter', name: 'मूंगफली पाती (Groundnut Cutter)', unit: 'bigha', rate: 600 },
+        { id: 'eq_gn_auto', name: 'मूंगफली मोर पाती (Groundnut Cutter Auto)', unit: 'bigha', rate: 800 },
+        { id: 'eq_dhango', name: 'ढांगो (Multi Purpose Dhango)', unit: 'hour', rate: 600 },
+        { id: 'eq_water_tanker', name: 'पानी टैंकर (Water Tanker)', unit: 'trip', rate: 400 },
+        { id: 'eq_seed', name: 'सीड ड्रिल / बुवाई (Seed Drill)', unit: 'bigha', rate: 500 },
+        { id: 'eq_plough', name: 'प्लाऊ (MB Plough)', unit: 'bigha', rate: 700 },
+        { id: 'eq_thresher', name: 'थ्रेशर (Thresher)', unit: 'hour', rate: 1200 },
+        { id: 'eq_trolley', name: 'ट्रॉली (Trolley)', unit: 'trip', rate: 500 },
+        { id: 'eq_laser', name: 'लेज़र लेवलर (Laser Leveller)', unit: 'hour', rate: 1000 }
+      ];
+
+      const LANG = {
+        hi: {
+          defaultBizName: 'गोदारा कृषि सॉफ्टवेयर',
+          appSub: 'गोदारा कृषि सॉफ्टवेयर • कृषि कार्य हिसाब', settingsTitle: 'सेटिंग्स और बैकअप',
+          tabDash: '📊 डैशबोर्ड', tabWork: '🚜 काम', tabFarmers: '👨‍🌾 किसान/ग्राहक', tabEquip: '⚙️ उपकरण', tabExp: '⛽ डीजल/खर्च', tabReports: '📑 रिपोर्ट',
+          mDash: 'डैशबोर्ड', mWork: 'काम', mParties: 'खाता', mEquip: 'उपकरण', mExp: 'खर्च', mRep: 'रिपोर्ट',
+          totWork: 'कुल काम', totRecv: 'प्राप्त भुगतान', totPending: 'कुल बकाया', totExp: 'डीजल व खर्च', netProfit: 'शुद्ध लाभ',
+          quickActions: 'त्वरित कार्य', addWorkBtn: '+ नया काम', addPayBtn: '+ भुगतान', addPartyBtn: '+ किसान/ग्राहक', loadSampleBtn: '⚡ सैंपल डेटा',
+          recentWorkHead: 'हाल के काम', pendingPartiesHead: 'बकाया किसान / ग्राहक', viewAll: 'सभी देखें',
+          workListHead: 'किए गए काम की सूची', searchWorkPh: 'किसान/ग्राहक, उपकरण या खेत खोजें...', searchPartyPh: 'नाम, गाँव या मोबाइल खोजें...',
+          optAll: 'सभी', dueLbl: 'बकाया', settledLbl: 'चुकता', equipHead: 'उपकरण व डिफ़ॉल्ट रेट', equipSub: 'काम दर्ज करते समय ये रेट अपने-आप भर जाएंगे',
+          syncEquipBtn: '🔄 डिफ़ॉल्ट उपकरण सिंक', addEquipBtn: '+ नया उपकरण', monthLbl: 'महीना:', addExpBtn: '+ खर्च जोड़ें', dieselLtrLbl: 'कुल डीजल (लीटर)',
+          repFilters: 'रिपोर्ट व स्टेटमेंट फ़िल्टर', resetBtn: 'रीसेट', fromDate: 'से तारीख', toDate: 'तक तारीख',
+          preToday: 'आज', preWeek: 'इस सप्ताह', preThisM: 'इस माह', preLastM: 'पिछला माह',
+          typeLbl: 'प्रकार', optWork: 'काम', optPay: 'भुगतान', optExp: 'खर्च', partyLbl: 'किसान / ग्राहक', partyTypeLbl: 'प्रकार (किसान / ग्राहक)',
+          typeFarmer: '👨‍🌾 किसान', typeCustomer: '👤 ग्राहक', farmerShort: 'किसान', customerShort: 'ग्राहक', equipLbl: 'उपकरण',
+          repPdfBtn: '📄 रिपोर्ट PDF', csvBtn: '📊 CSV', waBtn: '💬 WhatsApp', dateLbl: 'तारीख', detailsCol: 'विवरण', qtyCol: 'मात्रा', amtLbl: 'राशि (₹)',
+          unitLbl: 'इकाई', uBigha: 'बीघा', uAcre: 'एकड़', uHour: 'घंटा', uTrip: 'ट्रिप', uFixed: 'फिक्स्ड',
+          hmTitle: '⏱️ घंटा-मिनट कैलकुलेटर (स्वचालित)', hoursLbl: 'घंटे', minsLbl: 'मिनट', rateLbl: 'रेट (₹)', totAmtLbl: 'कुल राशि',
+          paidNowLbl: 'तुरंत प्राप्त भुगतान (Paid Now ₹ - वैकल्पिक)', noteFieldLbl: 'नोट / खेत का नाम (वैकल्पिक)', saveBtn: 'सेव करें',
+          nameLbl: 'नाम', phoneLbl: 'मोबाइल', villageLbl: 'गाँव / पता', openingBalLbl: 'पुराना बकाया / ओपनिंग बैलेंस (₹)',
+          editBtn: 'एडिट', delBtn: 'डिलीट', billPdfShort: '📄 PDF', billPdfBtn: '📄 बिल PDF डाउनलोड', billPreviewBtn: '👁️ बिल प्रीव्यू',
+          billPreviewTitle: 'बिल प्रीव्यू (PDF / इमेज)', downloadPdfBtn: '📄 PDF डाउनलोड करें', downloadPngBtn: '🖼️ इमेज (PNG) सेव करें',
+          printFallbackBtn: '🖨️ प्रिंट करें', dateRangeLbl: 'तारीख रेंज फ़िल्टर', clearBtn: 'साफ़ करें',
+          recvPayBtn: '+ भुगतान ₹', modeLbl: 'माध्यम', noteLbl: 'नोट', equipNameLbl: 'उपकरण का नाम',
+          catLbl: 'श्रेणी', cDiesel: '⛽ डीजल', cRepair: '🔧 रिपेयर / सर्विस', cDriver: '👨‍✈️ ड्राइवर मजदूरी', cOther: '📝 अन्य खर्च',
+          litersLbl: 'डीजल (लीटर)', langLbl: 'भाषा / Language', bizNameLbl: 'व्यवसाय / ट्रैक्टर का नाम',
+          ownerLbl: 'मालिक का नाम', addrLbl: 'गाँव / पता', tractorNoLbl: 'ट्रैक्टर नंबर',
+          saveSetBtn: 'सेटिंग्स सेव करें', togExp: 'डीजल व खर्च मॉड्यूल',
+          backupDown: 'बैकअप डाउनलोड', backupRest: 'बैकअप रिस्टोर', resetAllBtn: 'सारा डेटा रीसेट करें',
+          cancelBtn: 'रद्द करें', confirmOkBtn: 'हाँ, आगे बढ़ें', noData: 'कोई रिकॉर्ड नहीं मिला',
+          waModalTitle: '💬 WhatsApp पर भेजें', waPhoneLbl: 'मोबाइल नंबर (वैकल्पिक — खाली छोड़ने पर कॉन्टैक्ट चुनें)',
+          waChooseFmt: 'भेजने का माध्यम चुनें:', waOptTextTitle: 'टेक्स्ट मैसेज (Text)', waOptTextSub: 'सीधे WhatsApp चैट में हिसाब का मैसेज भेजें',
+          waOptPdfTitle: 'पीडीएफ फाइल (PDF)', waOptPdfSub: 'A4 PDF बिल शेयर या डाउनलोड करके WhatsApp पर भेजें',
+          waOptPngTitle: 'फोटो / इमेज (PNG Photo)', waOptPngSub: 'बिल की साफ़ फोटो शेयर या सेव करके WhatsApp पर भेजें',
+          toastSaved: 'सफलतापूर्वक सेव हुआ', toastDel: 'डिलीट हो गया', toastSynced: 'डिफ़ॉल्ट उपकरण व रेट सिंक हो गए',
+          toastPdfReady: 'PDF फाइल डाउनलोड हो गई', toastPngReady: 'बिल इमेज (PNG) डाउनलोड हो गई',
+          toastWaPdfAttach: 'PDF डाउनलोड हो गई है — अब WhatsApp में अटैच करके भेजें',
+          toastWaPngAttach: 'फोटो डाउनलोड हो गई है — अब WhatsApp में अटैच करके भेजें',
+          toastSample: 'सैंपल डेटा लोड हो गया', toastReset: 'सारा डेटा रीसेट हो गया', toastBackup: 'बैकअप डाउनलोड हो गया',
+          toastRestored: 'बैकअप रिस्टोर हो गया', toastBadFile: 'अमान्य बैकअप फाइल!',
+          confDelTitle: 'रिकॉर्ड हटाएं?', confDelMsg: 'यह रिकॉर्ड स्थायी रूप से हट जाएगा।',
+          confResetTitle: 'सारा डेटा रीसेट करें?', confResetMsg: 'सभी किसान/ग्राहक, काम, भुगतान और खर्च मिट जाएंगे।',
+          confSampleTitle: 'सैंपल डेटा लोड करें?', confSampleMsg: 'यह डेमो किसान, ग्राहक, काम और खर्च लोड करेगा।'
+        },
+        en: {
+          defaultBizName: 'Godara Krishi Software',
+          appSub: 'Godara Krishi Software • Farm Accounting', settingsTitle: 'Settings & Backup',
+          tabDash: '📊 Dashboard', tabWork: '🚜 Work', tabFarmers: '👨‍🌾 Parties', tabEquip: '⚙️ Implements', tabExp: '⛽ Expenses', tabReports: '📑 Reports',
+          mDash: 'Home', mWork: 'Work', mParties: 'Parties', mEquip: 'Equip', mExp: 'Exp', mRep: 'Reports',
+          totWork: 'Total Work', totRecv: 'Received', totPending: 'Total Pending', totExp: 'Expenses', netProfit: 'Net Profit',
+          quickActions: 'Quick Actions', addWorkBtn: '+ Add Work', addPayBtn: '+ Payment', addPartyBtn: '+ Add Party', loadSampleBtn: '⚡ Sample Data',
+          recentWorkHead: 'Recent Work', pendingPartiesHead: 'Pending Farmers / Customers', viewAll: 'View All',
+          workListHead: 'Work Entries', searchWorkPh: 'Search party, implement or field...', searchPartyPh: 'Search name, village or mobile...',
+          optAll: 'All', dueLbl: 'Pending', settledLbl: 'Settled', equipHead: 'Implements & Default Rates', equipSub: 'Auto-fills when adding work entries',
+          syncEquipBtn: '🔄 Sync Default Implements', addEquipBtn: '+ Add Implement', monthLbl: 'Month:', addExpBtn: '+ Add Expense', dieselLtrLbl: 'Total Diesel (L)',
+          repFilters: 'Report & Statement Filters', resetBtn: 'Reset', fromDate: 'From Date', toDate: 'To Date',
+          preToday: 'Today', preWeek: 'This Week', preThisM: 'This Month', preLastM: 'Last Month',
+          typeLbl: 'Type', optWork: 'Work', optPay: 'Payment', optExp: 'Expense', partyLbl: 'Farmer / Customer', partyTypeLbl: 'Party Type',
+          typeFarmer: '👨‍🌾 Farmer', typeCustomer: '👤 Customer', farmerShort: 'Farmer', customerShort: 'Customer', equipLbl: 'Implement',
+          repPdfBtn: '📄 Report PDF', csvBtn: '📊 CSV', waBtn: '💬 WhatsApp', dateLbl: 'Date', detailsCol: 'Details', qtyCol: 'Qty', amtLbl: 'Amount (₹)',
+          unitLbl: 'Unit', uBigha: 'Bigha', uAcre: 'Acre', uHour: 'Hour', uTrip: 'Trip', uFixed: 'Fixed',
+          hmTitle: '⏱️ Hour-Minute Calculator (Auto)', hoursLbl: 'Hours', minsLbl: 'Minutes', rateLbl: 'Rate (₹)', totAmtLbl: 'Total Amount',
+          paidNowLbl: 'Paid Now (₹ - Optional)', noteFieldLbl: 'Note / Field Location (Optional)', saveBtn: 'Save',
+          nameLbl: 'Name', phoneLbl: 'Mobile', villageLbl: 'Village / Address', openingBalLbl: 'Opening Balance (₹)',
+          editBtn: 'Edit', delBtn: 'Delete', billPdfShort: '📄 PDF', billPdfBtn: '📄 Download Bill PDF', billPreviewBtn: '👁️ Preview Bill',
+          billPreviewTitle: 'Bill Preview (PDF / Image)', downloadPdfBtn: '📄 Download PDF', downloadPngBtn: '🖼️ Save Image (PNG)',
+          printFallbackBtn: '🖨️ Print', dateRangeLbl: 'Date Range Filter', clearBtn: 'Clear',
+          recvPayBtn: '+ Payment ₹', modeLbl: 'Mode', noteLbl: 'Note', equipNameLbl: 'Implement Name',
+          catLbl: 'Category', cDiesel: '⛽ Diesel', cRepair: '🔧 Repair / Service', cDriver: '👨‍✈️ Driver Wage', cOther: '📝 Other',
+          litersLbl: 'Diesel (Liters)', langLbl: 'Language / भाषा', bizNameLbl: 'Business / Tractor Name',
+          ownerLbl: 'Owner Name', addrLbl: 'Village / Address', tractorNoLbl: 'Tractor No.',
+          saveSetBtn: 'Save Settings', togExp: 'Diesel & Expenses Module',
+          backupDown: 'Download Backup', backupRest: 'Restore Backup', resetAllBtn: 'Reset All Data',
+          cancelBtn: 'Cancel', confirmOkBtn: 'Yes, Proceed', noData: 'No records found',
+          waModalTitle: '💬 Share on WhatsApp', waPhoneLbl: 'Mobile Number (Optional — leave blank to pick contact)',
+          waChooseFmt: 'Choose format to send:', waOptTextTitle: 'Text Message', waOptTextSub: 'Open WhatsApp chat directly with formatted text summary',
+          waOptPdfTitle: 'PDF File', waOptPdfSub: 'Share or download A4 PDF bill to attach on WhatsApp',
+          waOptPngTitle: 'Photo / Image (PNG)', waOptPngSub: 'Share or save crisp bill photo to send on WhatsApp',
+          toastSaved: 'Saved successfully', toastDel: 'Deleted successfully', toastSynced: 'Default implements & rates synced',
+          toastPdfReady: 'PDF downloaded successfully', toastPngReady: 'Bill image (PNG) downloaded',
+          toastWaPdfAttach: 'PDF downloaded — attach it in WhatsApp to send',
+          toastWaPngAttach: 'Photo downloaded — attach it in WhatsApp to send',
+          toastSample: 'Sample data loaded', toastReset: 'All data cleared', toastBackup: 'Backup downloaded',
+          toastRestored: 'Backup restored', toastBadFile: 'Invalid backup file!',
+          confDelTitle: 'Delete Record?', confDelMsg: 'This action cannot be undone.',
+          confResetTitle: 'Reset All Data?', confResetMsg: 'All parties, works, payments & expenses will be erased.',
+          confSampleTitle: 'Load Sample Data?', confSampleMsg: 'This will load demo farmers, customers, works & expenses.'
+        }
+      };
+
+      function defaultState() {
+        return {
+          business: { name: 'गोदारा कृषि सॉफ्टवेयर', owner: '', phone: '', address: '', tractorNo: '' },
+          settings: { lang: 'hi', enableExpenses: true },
+          equipment: DEFAULT_EQUIPMENT.map(e => ({ ...e })),
+          farmers: [],
+          works: [],
+          payments: [],
+          expenses: []
+        };
+      }
+
+      let state = defaultState();
+      let activeTab = 'dashboard';
+      let farmerFilter = 'all';
+      let partyTypeFilter = 'all';
+      let activeFarmerId = null;
+      let confirmCb = null;
+      let toastTimer = null;
+
+      // Active rendered document in Bill Preview Modal
+      let activeDoc = { canvases: [], filename: 'bill', waText: '', waPhone: '' };
+      // Active payload for WhatsApp Format Chooser Modal
+      let activeWaPayload = { text: '', phone: '', filename: 'bill', getCanvases: null };
+
+      function $(id) { return document.getElementById(id); }
+      function t(k) { const l = state.settings.lang || 'hi'; return (LANG[l] && LANG[l][k]) || LANG.hi[k] || k; }
+      function todayISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0]; }
+      function daysAgoISO(n) { const d = new Date(); d.setDate(d.getDate() - n); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0]; }
+      function fmtINR(v) { const n = Number(v) || 0; return (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n * 100) / 100).toLocaleString('en-IN'); }
+      function fmtDate(iso) { if (!iso) return ''; const p = iso.split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(-2)}` : iso; }
+      function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+      function unitLbl(u) { return t({ bigha: 'uBigha', acre: 'uAcre', hour: 'uHour', trip: 'uTrip', fixed: 'uFixed' }[u] || 'uBigha'); }
+      function catLbl(c) { return t({ diesel: 'cDiesel', repair: 'cRepair', driver: 'cDriver', other: 'cOther' }[c] || 'cOther'); }
+      function partyType(f) { return (f && f.partyType === 'customer') ? 'customer' : 'farmer'; }
+      function partyBadgeHTML(f) {
+        const isCust = partyType(f) === 'customer';
+        return `<span class="badge ${isCust ? 'b-purple' : 'b-green'}">${isCust ? t('typeCustomer') : t('typeFarmer')}</span>`;
+      }
+      function partyTypeText(f) {
+        return partyType(f) === 'customer' ? t('customerShort') : t('farmerShort');
+      }
+
+      function mergeDefaultEquipment(existing, forceUpdateReaper = false) {
+        const list = Array.isArray(existing) ? existing.map(x => ({ ...x })) : [];
+        // Migrate old Reaper default rate (1000 -> 100)
+        list.forEach(item => {
+          const isReaper = item.id === 'eq_reaper' || (item.name || '').trim().toLowerCase() === 'रीपर (reaper)';
+          if (isReaper && (Number(item.rate) === 1000 || forceUpdateReaper)) {
+            item.rate = 100;
+            item.unit = 'bigha';
+          }
+        });
+        DEFAULT_EQUIPMENT.forEach(def => {
+          const exists = list.some(x => x.id === def.id || (x.name || '').trim().toLowerCase() === def.name.toLowerCase());
+          if (!exists) list.push({ ...def });
+        });
+        return list;
+      }
+
+      function loadState() {
+        try {
+          let raw = localStorage.getItem(STORE_KEY);
+          if (!raw) {
+            for (let i = 0; i < MIGRATE_KEYS.length; i++) {
+              const old = localStorage.getItem(MIGRATE_KEYS[i]);
+              if (old) { raw = old; break; }
+            }
+          }
+          if (raw) {
+            const p = JSON.parse(raw);
+            const def = defaultState();
+            const rawEq = Array.isArray(p.equipment) ? p.equipment : (Array.isArray(p.implements) ? p.implements : []);
+            const mergedBiz = { ...def.business, ...(p.business || {}) };
+            const oldBizName = (mergedBiz.name || '').trim();
+            if (!oldBizName || oldBizName === 'Godara Tractor Solutions' || oldBizName === 'मेरा ट्रैक्टर खाता') {
+              mergedBiz.name = 'गोदारा कृषि सॉफ्टवेयर';
+            }
+            state = {
+              business: mergedBiz,
+              settings: { ...def.settings, ...(p.settings || {}) },
+              equipment: mergeDefaultEquipment(rawEq, false),
+              farmers: Array.isArray(p.farmers) ? p.farmers.map(f => ({ ...f, partyType: f.partyType === 'customer' ? 'customer' : 'farmer' })) : [],
+              works: Array.isArray(p.works) ? p.works : [],
+              payments: Array.isArray(p.payments) ? p.payments : [],
+              expenses: Array.isArray(p.expenses) ? p.expenses : []
+            };
+            saveState();
+            return;
+          }
+        } catch (e) {
+          state = defaultState();
+        }
+        saveState();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function openModal(id) { $(id).classList.remove('hidden'); }
+      function closeModal(id) {
+        $(id).classList.add('hidden');
+        if (id === 'ledgerModal') activeFarmerId = null;
+      }
+
+      function openConfirm(title, msg, onOk) {
+        $('confTitle').textContent = title;
+        $('confMsg').textContent = msg;
+        confirmCb = onOk;
+        openModal('confirmModal');
+      }
+
+      function farmerStats(fId, fromD = '', toD = '') {
+        const f = state.farmers.find(x => x.id === fId);
+        const opening = (!fromD && !toD && f) ? (Number(f.opening) || 0) : 0;
+        let work = 0, paid = 0;
+        state.works.forEach(w => {
+          if (w.farmerId !== fId) return;
+          if (fromD && w.date < fromD) return;
+          if (toD && w.date > toD) return;
+          work += Number(w.total) || 0;
+        });
+        state.payments.forEach(p => {
+          if (p.farmerId !== fId) return;
+          if (fromD && p.date < fromD) return;
+          if (toD && p.date > toD) return;
+          paid += Number(p.amount) || 0;
+        });
+        return { work: Math.round((work + opening) * 100) / 100, paid: Math.round(paid * 100) / 100, bal: Math.round((work + opening - paid) * 100) / 100 };
+      }
+
+      // ==================== PURE-JS CANVAS-TO-PDF 1.4 ENGINE ====================
+      const PDF_W = 1240; // A4 @ 150 DPI
+      const PDF_H = 1754;
+      const PDF_FONT = "'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif";
+
+      function createA4Page() {
+        const c = document.createElement('canvas');
+        c.width = PDF_W;
+        c.height = PDF_H;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, PDF_W, PDF_H);
+        return { canvas: c, ctx };
+      }
+
+      function drawTextClip(ctx, text, x, y, maxW, align = 'left') {
+        let s = String(text || '');
+        ctx.textAlign = align;
+        if (ctx.measureText(s).width > maxW) {
+          while (s.length > 1 && ctx.measureText(s + '...').width > maxW) s = s.slice(0, -1);
+          s += '...';
+        }
+        ctx.fillText(s, x, y);
+      }
+
+      function drawDocHeader(ctx, titleText, subRightText) {
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, 0, PDF_W, 185);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 44px ${PDF_FONT}`;
+        drawTextClip(ctx, state.business.name || t('defaultBizName'), 60, 74, 780, 'left');
+
+        const bizLine = [state.business.owner, state.business.phone, state.business.address, state.business.tractorNo ? 'Tractor: ' + state.business.tractorNo : ''].filter(Boolean).join('  •  ');
+        ctx.font = `500 22px ${PDF_FONT}`;
+        ctx.fillStyle = '#dcfce7';
+        drawTextClip(ctx, bizLine || t('appSub'), 60, 118, 820, 'left');
+
+        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fillRect(880, 36, 300, 110);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold 26px ${PDF_FONT}`;
+        drawTextClip(ctx, titleText, 1030, 82, 280, 'center');
+        ctx.font = `500 20px ${PDF_FONT}`;
+        ctx.fillStyle = '#fef3c7';
+        drawTextClip(ctx, subRightText, 1030, 122, 280, 'center');
+      }
+
+      function drawDocFooter(pages) {
+        const total = pages.length;
+        pages.forEach((p, idx) => {
+          const ctx = p.ctx;
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(60, PDF_H - 95);
+          ctx.lineTo(PDF_W - 60, PDF_H - 95);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = `500 20px ${PDF_FONT}`;
+          ctx.textAlign = 'left';
+          ctx.fillText(state.settings.lang === 'en' ? 'Thank you! • Generated by Godara Krishi Software' : 'धन्यवाद! • गोदारा कृषि सॉफ्टवेयर द्वारा निर्मित', 60, PDF_H - 52);
+
+          ctx.textAlign = 'right';
+          ctx.fillText(`Page ${idx + 1} / ${total}`, PDF_W - 60, PDF_H - 52);
+        });
+      }
+
+      function buildFarmerBillCanvases(farmerId, fromD = '', toD = '') {
+        const f = state.farmers.find(x => x.id === farmerId);
+        if (!f) return [];
+        const st = farmerStats(farmerId, fromD, toD);
+        const ws = state.works.filter(w => w.farmerId === farmerId && (!fromD || w.date >= fromD) && (!toD || w.date <= toD)).sort((a, b) => a.date.localeCompare(b.date));
+        const ps = state.payments.filter(p => p.farmerId === farmerId && (!fromD || p.date >= fromD) && (!toD || p.date <= toD)).sort((a, b) => a.date.localeCompare(b.date));
+
+        const pages = [];
+        let cur = createA4Page();
+        pages.push(cur);
+        const rangeTxt = (fromD || toD) ? `${fmtDate(fromD) || '...'} - ${fmtDate(toD) || '...'}` : fmtDate(todayISO());
+        const docHeading = partyType(f) === 'customer'
+          ? (state.settings.lang === 'en' ? 'CUSTOMER BILL' : 'ग्राहक बिल')
+          : (state.settings.lang === 'en' ? 'FARMER BILL' : 'किसान बिल');
+        drawDocHeader(cur.ctx, docHeading, rangeTxt);
+
+        let y = 225;
+        const ctx0 = cur.ctx;
+
+        ctx0.fillStyle = '#f8fafc';
+        ctx0.fillRect(60, y, PDF_W - 120, 120);
+        ctx0.strokeStyle = '#cbd5e1';
+        ctx0.lineWidth = 2;
+        ctx0.strokeRect(60, y, PDF_W - 120, 120);
+
+        ctx0.fillStyle = '#64748b';
+        ctx0.font = `bold 20px ${PDF_FONT}`;
+        ctx0.textAlign = 'left';
+        ctx0.fillText(`${partyTypeText(f)}:`, 85, y + 40);
+        ctx0.fillStyle = '#0f172a';
+        ctx0.font = `bold 32px ${PDF_FONT}`;
+        drawTextClip(ctx0, f.name, 85, y + 84, 520, 'left');
+
+        ctx0.fillStyle = '#334155';
+        ctx0.font = `500 22px ${PDF_FONT}`;
+        ctx0.textAlign = 'right';
+        ctx0.fillText(`${t('villageLbl')}: ${f.village || '-'}`, PDF_W - 85, y + 44);
+        ctx0.fillText(`${t('phoneLbl')}: ${f.phone || '-'}`, PDF_W - 85, y + 84);
+        y += 145;
+
+        const boxW = (PDF_W - 160) / 3;
+        const cards = [
+          { lbl: t('totWork'), val: fmtINR(st.work), bg: '#eff6ff', bd: '#93c5fd', col: '#1e3a8a' },
+          { lbl: t('totRecv'), val: fmtINR(st.paid), bg: '#ecfdf5', bd: '#6ee7b7', col: '#15803d' },
+          { lbl: t('dueLbl'), val: fmtINR(st.bal), bg: '#fef2f2', bd: '#fca5a5', col: '#dc2626' }
+        ];
+        cards.forEach((cd, i) => {
+          const bx = 60 + i * (boxW + 20);
+          ctx0.fillStyle = cd.bg; ctx0.fillRect(bx, y, boxW, 100);
+          ctx0.strokeStyle = cd.bd; ctx0.lineWidth = 2; ctx0.strokeRect(bx, y, boxW, 100);
+          ctx0.fillStyle = '#475569'; ctx0.font = `bold 20px ${PDF_FONT}`; ctx0.textAlign = 'center';
+          ctx0.fillText(cd.lbl, bx + boxW / 2, y + 36);
+          ctx0.fillStyle = cd.col; ctx0.font = `bold 34px ${PDF_FONT}`;
+          ctx0.fillText(cd.val, bx + boxW / 2, y + 80);
+        });
+        y += 130;
+
+        function ensureSpace(needed, redrawHeadFn) {
+          if (y + needed > PDF_H - 130) {
+            cur = createA4Page();
+            pages.push(cur);
+            drawDocHeader(cur.ctx, docHeading + ' (CONT.)', rangeTxt);
+            y = 225;
+            if (redrawHeadFn) redrawHeadFn(cur.ctx);
+          }
+        }
+
+        function drawWorkHead(c) {
+          c.fillStyle = '#14532d';
+          c.fillRect(60, y, PDF_W - 120, 48);
+          c.fillStyle = '#ffffff';
+          c.font = `bold 21px ${PDF_FONT}`;
+          c.textAlign = 'left';
+          c.fillText(t('dateLbl'), 76, y + 32);
+          c.fillText(t('equipLbl'), 230, y + 32);
+          c.textAlign = 'right';
+          c.fillText(t('qtyCol'), 820, y + 32);
+          c.fillText(t('rateLbl'), 980, y + 32);
+          c.fillText(t('amtLbl'), PDF_W - 76, y + 32);
+          y += 48;
+        }
+
+        cur.ctx.fillStyle = '#0f172a';
+        cur.ctx.font = `bold 24px ${PDF_FONT}`;
+        cur.ctx.textAlign = 'left';
+        cur.ctx.fillText(state.settings.lang === 'en' ? 'Work Details:' : 'किए गए काम का विवरण:', 60, y);
+        y += 18;
+        drawWorkHead(cur.ctx);
+
+        if (ws.length === 0) {
+          cur.ctx.fillStyle = '#64748b';
+          cur.ctx.font = `500 22px ${PDF_FONT}`;
+          cur.ctx.textAlign = 'center';
+          cur.ctx.fillText(t('noData'), PDF_W / 2, y + 38);
+          y += 58;
+        } else {
+          ws.forEach((w, idx) => {
+            ensureSpace(50, drawWorkHead);
+            const c = cur.ctx;
+            if (idx % 2 === 1) { c.fillStyle = '#f8fafc'; c.fillRect(60, y, PDF_W - 120, 46); }
+            c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(60, y + 46); c.lineTo(PDF_W - 60, y + 46); c.stroke();
+
+            c.fillStyle = '#0f172a'; c.font = `500 21px ${PDF_FONT}`;
+            drawTextClip(c, fmtDate(w.date), 76, y + 31, 140, 'left');
+            drawTextClip(c, w.equipName + (w.note ? ' (' + w.note + ')' : ''), 230, y + 31, 440, 'left');
+            drawTextClip(c, `${w.qty} ${unitLbl(w.unit)}`, 820, y + 31, 140, 'right');
+            drawTextClip(c, `₹${w.rate}`, 980, y + 31, 140, 'right');
+            c.font = `bold 22px ${PDF_FONT}`;
+            drawTextClip(c, fmtINR(w.total), PDF_W - 76, y + 31, 160, 'right');
+            y += 46;
+          });
+        }
+
+        if (ps.length > 0) {
+          y += 35;
+          ensureSpace(120);
+          cur.ctx.fillStyle = '#0f172a';
+          cur.ctx.font = `bold 24px ${PDF_FONT}`;
+          cur.ctx.textAlign = 'left';
+          cur.ctx.fillText(state.settings.lang === 'en' ? 'Payments Received:' : 'प्राप्त भुगतान विवरण:', 60, y);
+          y += 18;
+
+          function drawPayHead(c) {
+            c.fillStyle = '#1e3a8a';
+            c.fillRect(60, y, PDF_W - 120, 46);
+            c.fillStyle = '#ffffff';
+            c.font = `bold 21px ${PDF_FONT}`;
+            c.textAlign = 'left';
+            c.fillText(t('dateLbl'), 76, y + 30);
+            c.fillText(t('modeLbl'), 260, y + 30);
+            c.fillText(t('noteLbl'), 460, y + 30);
+            c.textAlign = 'right';
+            c.fillText(t('amtLbl'), PDF_W - 76, y + 30);
+            y += 46;
+          }
+          drawPayHead(cur.ctx);
+
+          ps.forEach((p, idx) => {
+            ensureSpace(48, drawPayHead);
+            const c = cur.ctx;
+            if (idx % 2 === 1) { c.fillStyle = '#f8fafc'; c.fillRect(60, y, PDF_W - 120, 44); }
+            c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(60, y + 44); c.lineTo(PDF_W - 60, y + 44); c.stroke();
+
+            c.fillStyle = '#0f172a'; c.font = `500 21px ${PDF_FONT}`;
+            drawTextClip(c, fmtDate(p.date), 76, y + 30, 160, 'left');
+            drawTextClip(c, p.mode || 'Cash', 260, y + 30, 180, 'left');
+            drawTextClip(c, p.note || '-', 460, y + 30, 480, 'left');
+            c.fillStyle = '#15803d'; c.font = `bold 22px ${PDF_FONT}`;
+            drawTextClip(c, fmtINR(p.amount), PDF_W - 76, y + 30, 180, 'right');
+            y += 44;
+          });
+        }
+
+        y += 60;
+        ensureSpace(90);
+        cur.ctx.fillStyle = '#334155';
+        cur.ctx.font = `bold 22px ${PDF_FONT}`;
+        cur.ctx.textAlign = 'right';
+        cur.ctx.fillText(state.settings.lang === 'en' ? 'Authorized Signature' : 'हस्ताक्षर (ट्रैक्टर मालिक)', PDF_W - 70, y + 45);
+
+        drawDocFooter(pages);
+        return pages.map(p => p.canvas);
+      }
+
+      function buildSingleWorkCanvas(workId) {
+        const w = state.works.find(x => x.id === workId);
+        if (!w) return [];
+        const f = state.farmers.find(x => x.id === w.farmerId) || { name: '-', village: '-', phone: '-', partyType: 'farmer' };
+        const p = createA4Page();
+        const ctx = p.ctx;
+        drawDocHeader(ctx, state.settings.lang === 'en' ? 'WORK RECEIPT' : 'काम की रसीद', fmtDate(w.date));
+
+        let y = 240;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(60, y, PDF_W - 120, 130);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2; ctx.strokeRect(60, y, PDF_W - 120, 130);
+        ctx.fillStyle = '#64748b'; ctx.font = `bold 22px ${PDF_FONT}`; ctx.textAlign = 'left';
+        ctx.fillText(`${partyTypeText(f)}:`, 85, y + 42);
+        ctx.fillStyle = '#0f172a'; ctx.font = `bold 34px ${PDF_FONT}`;
+        drawTextClip(ctx, f.name, 85, y + 92, 580, 'left');
+        ctx.fillStyle = '#334155'; ctx.font = `500 22px ${PDF_FONT}`; ctx.textAlign = 'right';
+        ctx.fillText(`${t('villageLbl')}: ${f.village || '-'}`, PDF_W - 85, y + 48);
+        ctx.fillText(`${t('phoneLbl')}: ${f.phone || '-'}`, PDF_W - 85, y + 92);
+        y += 170;
+
+        ctx.fillStyle = '#14532d'; ctx.fillRect(60, y, PDF_W - 120, 52);
+        ctx.fillStyle = '#ffffff'; ctx.font = `bold 22px ${PDF_FONT}`; ctx.textAlign = 'left';
+        ctx.fillText(t('equipLbl'), 85, y + 34);
+        ctx.textAlign = 'right';
+        ctx.fillText(t('qtyCol'), 760, y + 34);
+        ctx.fillText(t('rateLbl'), 960, y + 34);
+        ctx.fillText(t('amtLbl'), PDF_W - 85, y + 34);
+        y += 52;
+
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(60, y, PDF_W - 120, 74);
+        ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(60, y, PDF_W - 120, 74);
+        ctx.fillStyle = '#0f172a'; ctx.font = `bold 24px ${PDF_FONT}`;
+        drawTextClip(ctx, w.equipName, 85, y + 46, 500, 'left');
+        drawTextClip(ctx, `${w.qty} ${unitLbl(w.unit)}`, 760, y + 46, 160, 'right');
+        drawTextClip(ctx, `₹${w.rate}`, 960, y + 46, 160, 'right');
+        ctx.fillStyle = '#15803d'; ctx.font = `bold 28px ${PDF_FONT}`;
+        drawTextClip(ctx, fmtINR(w.total), PDF_W - 85, y + 46, 180, 'right');
+        y += 105;
+
+        if (w.note) {
+          ctx.fillStyle = '#334155'; ctx.font = `500 22px ${PDF_FONT}`; ctx.textAlign = 'left';
+          ctx.fillText(`${t('noteLbl')}: ${w.note}`, 65, y);
+          y += 50;
+        }
+
+        ctx.fillStyle = '#ecfdf5'; ctx.fillRect(PDF_W - 480, y, 420, 95);
+        ctx.strokeStyle = '#6ee7b7'; ctx.strokeRect(PDF_W - 480, y, 420, 95);
+        ctx.fillStyle = '#166534'; ctx.font = `bold 22px ${PDF_FONT}`; ctx.textAlign = 'left';
+        ctx.fillText(t('totAmtLbl'), PDF_W - 455, y + 56);
+        ctx.font = `bold 36px ${PDF_FONT}`; ctx.textAlign = 'right';
+        ctx.fillText(fmtINR(w.total), PDF_W - 85, y + 60);
+
+        drawDocFooter([p]);
+        return [p.canvas];
+      }
+
+      function buildReportCanvases() {
+        const d = getReportData();
+        const pages = [];
+        let cur = createA4Page();
+        pages.push(cur);
+        const rangeTxt = `${fmtDate(d.fromD)} - ${fmtDate(d.toD)}`;
+        drawDocHeader(cur.ctx, state.settings.lang === 'en' ? 'STATEMENT REPORT' : 'हिसाब रिपोर्ट', rangeTxt);
+
+        let y = 225;
+        const c0 = cur.ctx;
+        const bw = (PDF_W - 180) / 4;
+        const kpis = [
+          { lbl: t('optWork'), val: fmtINR(d.rWork), col: '#1e3a8a', bg: '#eff6ff', bd: '#93c5fd' },
+          { lbl: t('optPay'), val: fmtINR(d.rPay), col: '#15803d', bg: '#ecfdf5', bd: '#6ee7b7' },
+          { lbl: t('optExp'), val: fmtINR(d.rExp), col: '#dc2626', bg: '#fef2f2', bd: '#fca5a5' },
+          { lbl: t('netProfit'), val: fmtINR(d.net), col: d.net >= 0 ? '#15803d' : '#dc2626', bg: '#fffbeb', bd: '#fcd34d' }
+        ];
+        kpis.forEach((k, i) => {
+          const bx = 60 + i * (bw + 20);
+          c0.fillStyle = k.bg; c0.fillRect(bx, y, bw, 95);
+          c0.strokeStyle = k.bd; c0.lineWidth = 2; c0.strokeRect(bx, y, bw, 95);
+          c0.fillStyle = '#475569'; c0.font = `bold 19px ${PDF_FONT}`; c0.textAlign = 'center';
+          c0.fillText(k.lbl, bx + bw / 2, y + 34);
+          c0.fillStyle = k.col; c0.font = `bold 28px ${PDF_FONT}`;
+          c0.fillText(k.val, bx + bw / 2, y + 74);
+        });
+        y += 125;
+
+        function drawRepHead(c) {
+          c.fillStyle = '#14532d'; c.fillRect(60, y, PDF_W - 120, 48);
+          c.fillStyle = '#ffffff'; c.font = `bold 21px ${PDF_FONT}`; c.textAlign = 'left';
+          c.fillText(t('dateLbl'), 76, y + 32);
+          c.fillText(t('typeLbl'), 230, y + 32);
+          c.fillText(t('detailsCol'), 390, y + 32);
+          c.textAlign = 'right';
+          c.fillText(t('qtyCol'), 960, y + 32);
+          c.fillText(t('amtLbl'), PDF_W - 76, y + 32);
+          y += 48;
+        }
+        drawRepHead(cur.ctx);
+
+        if (d.rows.length === 0) {
+          cur.ctx.fillStyle = '#64748b'; cur.ctx.font = `500 22px ${PDF_FONT}`; cur.ctx.textAlign = 'center';
+          cur.ctx.fillText(t('noData'), PDF_W / 2, y + 40);
+        } else {
+          d.rows.forEach((r, idx) => {
+            if (y + 48 > PDF_H - 130) {
+              cur = createA4Page();
+              pages.push(cur);
+              drawDocHeader(cur.ctx, state.settings.lang === 'en' ? 'REPORT (CONT.)' : 'रिपोर्ट (जारी)', rangeTxt);
+              y = 225;
+              drawRepHead(cur.ctx);
+            }
+            const c = cur.ctx;
+            if (idx % 2 === 1) { c.fillStyle = '#f8fafc'; c.fillRect(60, y, PDF_W - 120, 46); }
+            c.strokeStyle = '#e2e8f0'; c.lineWidth = 1;
+            c.beginPath(); c.moveTo(60, y + 46); c.lineTo(PDF_W - 60, y + 46); c.stroke();
+
+            c.fillStyle = '#0f172a'; c.font = `500 20px ${PDF_FONT}`;
+            drawTextClip(c, fmtDate(r.date), 76, y + 31, 140, 'left');
+            drawTextClip(c, r.type, 230, y + 31, 145, 'left');
+            drawTextClip(c, r.details, 390, y + 31, 440, 'left');
+            drawTextClip(c, r.qty, 960, y + 31, 120, 'right');
+            c.font = `bold 21px ${PDF_FONT}`;
+            c.fillStyle = r.cls === 'text-green' ? '#15803d' : r.cls === 'text-rose' ? '#dc2626' : '#0f172a';
+            drawTextClip(c, fmtINR(r.amt), PDF_W - 76, y + 31, 180, 'right');
+            y += 46;
+          });
+        }
+
+        drawDocFooter(pages);
+        return pages.map(p => p.canvas);
+      }
+
+      function canvasesToPdfBlob(canvases) {
+        const enc = new TextEncoder();
+        const chunks = [];
+        let offset = 0;
+        const offsets = [0];
+
+        function pushBytes(u8) { chunks.push(u8); offset += u8.length; }
+        function pushStr(str) { pushBytes(enc.encode(str)); }
+
+        pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+        const n = canvases.length;
+        const pageObjIds = [];
+        for (let i = 0; i < n; i++) pageObjIds.push(3 + i * 3);
+
+        offsets.push(offset);
+        pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+        offsets.push(offset);
+        pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map(id => id + ' 0 R').join(' ')}] /Count ${n} >>\nendobj\n`);
+
+        for (let i = 0; i < n; i++) {
+          const pId = 3 + i * 3;
+          const imgId = pId + 1;
+          const contId = pId + 2;
+
+          const dataUrl = canvases[i].toDataURL('image/jpeg', 0.92);
+          const b64 = dataUrl.split(',')[1];
+          const binStr = atob(b64);
+          const jpgBytes = new Uint8Array(binStr.length);
+          for (let j = 0; j < binStr.length; j++) jpgBytes[j] = binStr.charCodeAt(j);
+
+          offsets.push(offset);
+          pushStr(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\nendobj\n`);
+
+          offsets.push(offset);
+          pushStr(`${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${PDF_W} /Height ${PDF_H} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpgBytes.length} >>\nstream\n`);
+          pushBytes(jpgBytes);
+          pushStr('\nendstream\nendobj\n');
+
+          const streamStr = 'q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+          offsets.push(offset);
+          pushStr(`${contId} 0 obj\n<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream\nendobj\n`);
+        }
+
+        const xrefOffset = offset;
+        pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+        for (let k = 1; k < offsets.length; k++) {
+          pushStr(String(offsets[k]).padStart(10, '0') + ' 00000 n \n');
+        }
+        pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+        return new Blob(chunks, { type: 'application/pdf' });
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function downloadDocPDF(canvases, filename) {
+        if (!canvases || canvases.length === 0) return;
+        const blob = canvasesToPdfBlob(canvases);
+        downloadBlob(blob, filename.endsWith('.pdf') ? filename : filename + '.pdf');
+        showToast(t('toastPdfReady'));
+      }
+
+      function downloadDocPNG(canvases, filename) {
+        if (!canvases || canvases.length === 0) return;
+        canvases.forEach((c, idx) => {
+          c.toBlob(blob => {
+            if (!blob) return;
+            const suffix = canvases.length > 1 ? `_page${idx + 1}` : '';
+            downloadBlob(blob, `${filename}${suffix}.png`);
+          }, 'image/png');
+        });
+        showToast(t('toastPngReady'));
+      }
+
+      function openBillPreview(canvases, filename, waText = '', waPhone = '') {
+        if (!canvases || canvases.length === 0) return;
+        activeDoc = { canvases, filename, waText, waPhone };
+        const box = $('bpPagesContainer');
+        box.innerHTML = '';
+        canvases.forEach(c => {
+          const img = document.createElement('img');
+          img.src = c.toDataURL('image/jpeg', 0.9);
+          box.appendChild(img);
+        });
+        openModal('billPreviewModal');
+      }
+
+      // ==================== WHATSAPP SHARE CHOOSER (TEXT / PDF / PHOTO) ====================
+      function buildFarmerWaText(farmerId, fromD = '', toD = '') {
+        const f = state.farmers.find(x => x.id === farmerId);
+        if (!f) return { text: '', phone: '' };
+        const st = farmerStats(farmerId, fromD, toD);
+        const ws = state.works.filter(w => w.farmerId === farmerId && (!fromD || w.date >= fromD) && (!toD || w.date <= toD));
+        const lines = [`*${state.business.name}*`, `${partyTypeText(f)}: ${f.name}${f.village ? ' (' + f.village + ')' : ''}`];
+        ws.forEach(w => lines.push(`• ${fmtDate(w.date)}: ${w.equipName} (${w.qty} ${unitLbl(w.unit)} × ₹${w.rate}) = ${fmtINR(w.total)}`));
+        lines.push(`${t('totWork')}: ${fmtINR(st.work)} | ${t('totRecv')}: ${fmtINR(st.paid)}`, `*${t('dueLbl')}: ${fmtINR(st.bal)}*`);
+        return { text: lines.join('\n'), phone: f.phone || '' };
+      }
+
+      function openWaUrl(text, phone = '') {
+        const ph = (phone || '').replace(/\D/g, '');
+        const full = ph.length === 10 ? '91' + ph : ph;
+        window.open(full ? `https://wa.me/${full}?text=${encodeURIComponent(text)}` : `https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      }
+
+      function openWaChooser(payload) {
+        activeWaPayload = payload;
+        $('waModalPhone').value = payload.phone || '';
+        openModal('waShareModal');
+      }
+
+      async function shareFileOrDownloadForWA(blob, filename, mimeType, fallbackToastKey) {
+        const phone = ($('waModalPhone').value || '').trim();
+        try {
+          const file = new File([blob], filename, { type: mimeType });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: state.business.name || t('defaultBizName'), text: activeWaPayload.text || '' });
+            closeModal('waShareModal');
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+        downloadBlob(blob, filename);
+        closeModal('waShareModal');
+        showToast(t(fallbackToastKey));
+        openWaUrl(activeWaPayload.text || (state.business.name || t('defaultBizName')), phone);
+      }
+
+      // ==================== LANGUAGE & TABS ====================
+      function applyLanguage() {
+        const l = state.settings.lang || 'hi';
+        document.documentElement.lang = l;
+        $('quickLangBtn').textContent = l === 'hi' ? 'EN' : 'हिं';
+        $('hdrBizName').textContent = state.business.name || t('defaultBizName');
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+        document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.getAttribute('data-i18n-title')); });
+        $('setLangHi').className = 'seg-btn' + (l === 'hi' ? ' active' : '');
+        $('setLangEn').className = 'seg-btn' + (l === 'en' ? ' active' : '');
+        applyToggles();
+        renderActiveTab();
+      }
+
+      function applyToggles() {
+        const on = state.settings.enableExpenses !== false;
+        $('dNavExp').classList.toggle('hidden', !on);
+        $('mNavExp').classList.toggle('hidden', !on);
+        if (!on && activeTab === 'expenses') switchTab('dashboard');
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        ['dashboard', 'work', 'farmers', 'equipment', 'expenses', 'reports'].forEach(k => {
+          $('view-' + k).classList.toggle('hidden', k !== tab);
+        });
+        document.querySelectorAll('#desktopNav button, #mobileNav button').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        renderActiveTab();
+      }
+
+      function renderActiveTab() {
+        if (activeTab === 'dashboard') renderDashboard();
+        else if (activeTab === 'work') renderWorkList();
+        else if (activeTab === 'farmers') renderFarmers();
+        else if (activeTab === 'equipment') renderEquipment();
+        else if (activeTab === 'expenses') renderExpenses();
+        else if (activeTab === 'reports') renderReports();
+        if (activeFarmerId) renderFarmerLedger();
+      }
+
+      // ==================== RENDER VIEWS ====================
+      function renderDashboard() {
+        let totWork = 0, totRecv = 0, totDue = 0, totExp = 0;
+        state.farmers.forEach(f => {
+          const st = farmerStats(f.id);
+          totWork += st.work; totRecv += st.paid;
+          if (st.bal > 0) totDue += st.bal;
+        });
+        if (state.settings.enableExpenses !== false) {
+          state.expenses.forEach(e => { totExp += Number(e.amount) || 0; });
+        }
+        const net = totWork - totExp;
+        $('kpiWork').textContent = fmtINR(totWork);
+        $('kpiRecv').textContent = fmtINR(totRecv);
+        $('kpiDue').textContent = fmtINR(totDue);
+        $('kpiExp').textContent = fmtINR(totExp);
+        $('kpiNet').textContent = fmtINR(net);
+        $('kpiNet').className = 'stat-val ' + (net >= 0 ? 'text-green' : 'text-rose');
+
+        const recentW = [...state.works].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 5);
+        $('dashRecentWork').innerHTML = recentW.length === 0
+          ? `<div class="empty-box">${t('noData')}</div>`
+          : recentW.map(w => {
+              const f = state.farmers.find(x => x.id === w.farmerId);
+              return `<div class="list-item clickable" data-preview-work="${w.id}">
+                <div>
+                  <div style="font-size:13px;font-weight:800;">${esc(f ? f.name : '-')} ${f ? partyBadgeHTML(f) : ''}</div>
+                  <div style="font-size:11px;color:var(--muted);">${fmtDate(w.date)} • ${esc(w.equipName)} (${w.qty} ${unitLbl(w.unit)})</div>
+                </div>
+                <b class="text-green">${fmtINR(w.total)}</b>
+              </div>`;
+            }).join('');
+
+        const pendF = state.farmers.map(f => ({ f, st: farmerStats(f.id) })).filter(x => x.st.bal > 0).sort((a, b) => b.st.bal - a.st.bal).slice(0, 5);
+        $('dashPendingFarmers').innerHTML = pendF.length === 0
+          ? `<div class="empty-box">${t('noData')}</div>`
+          : pendF.map(({ f, st }) => `<div class="list-item clickable" data-open-farmer="${f.id}">
+              <div>
+                <div style="font-size:13px;font-weight:800;">${esc(f.name)} ${partyBadgeHTML(f)}</div>
+                <div style="font-size:11px;color:var(--muted);">${esc(f.village || f.phone || '-')}</div>
+              </div>
+              <b class="text-rose">${fmtINR(st.bal)}</b>
+            </div>`).join('');
+      }
+
+      function renderWorkList() {
+        const q = ($('workSearch').value || '').trim().toLowerCase();
+        const dt = $('workDateFilter').value || '';
+        const list = state.works.filter(w => {
+          if (dt && w.date !== dt) return false;
+          if (q) {
+            const f = state.farmers.find(x => x.id === w.farmerId);
+            if (!`${f ? f.name : ''} ${w.equipName || ''} ${w.note || ''}`.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        }).sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : (b.ts || 0) - (a.ts || 0));
+
+        $('workList').innerHTML = list.length === 0
+          ? `<div class="empty-box">${t('noData')}</div>`
+          : list.map(w => {
+              const f = state.farmers.find(x => x.id === w.farmerId);
+              return `<div class="list-item">
+                <div style="flex:1;min-width:180px;">
+                  <div style="font-size:14px;font-weight:800;">${esc(f ? f.name : '-')} ${f ? partyBadgeHTML(f) : ''} <span class="badge b-blue">${esc(w.equipName)}</span></div>
+                  <div style="font-size:11px;color:var(--muted);">${fmtDate(w.date)} • ${w.qty} ${unitLbl(w.unit)} × ₹${w.rate}${w.note ? ' • ' + esc(w.note) : ''}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <b style="font-size:14px;margin-right:4px;">${fmtINR(w.total)}</b>
+                  <button class="btn btn-soft-green btn-sm" data-wa-work="${w.id}">💬</button>
+                  <button class="btn btn-soft-green btn-sm" data-preview-work="${w.id}">${t('billPdfShort')}</button>
+                  <button class="btn btn-soft-blue btn-sm" data-edit-work="${w.id}">${t('editBtn')}</button>
+                  <button class="btn btn-soft-rose btn-sm" data-del-work="${w.id}">${t('delBtn')}</button>
+                </div>
+              </div>`;
+            }).join('');
+      }
+
+      function renderFarmers() {
+        const q = ($('farmerSearch').value || '').trim().toLowerCase();
+        const list = state.farmers.filter(f => {
+          const st = farmerStats(f.id);
+          if (partyTypeFilter !== 'all' && partyType(f) !== partyTypeFilter) return false;
+          if (farmerFilter === 'due' && st.bal <= 0) return false;
+          if (farmerFilter === 'settled' && st.bal > 0) return false;
+          if (q) return `${f.name} ${f.village || ''} ${f.phone || ''}`.toLowerCase().includes(q);
+          return true;
+        });
+
+        $('farmersList').innerHTML = list.length === 0
+          ? `<div class="empty-box">${t('noData')}</div>`
+          : list.map(f => {
+              const st = farmerStats(f.id);
+              return `<div class="list-item">
+                <div style="flex:1;min-width:160px;cursor:pointer;" data-open-farmer="${f.id}">
+                  <div style="font-size:15px;font-weight:800;">${esc(f.name)} ${partyBadgeHTML(f)}</div>
+                  <div style="font-size:11px;color:var(--muted);">${[f.village, f.phone].filter(Boolean).map(esc).join(' • ') || '-'}</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div class="text-right" style="margin-right:4px;cursor:pointer;" data-open-farmer="${f.id}">
+                    <div class="${st.bal > 0 ? 'text-rose' : 'text-green'}" style="font-size:15px;font-weight:800;">${fmtINR(st.bal)}</div>
+                    <div style="font-size:10px;color:var(--muted);font-weight:700;">${st.bal > 0 ? t('dueLbl') : t('settledLbl')}</div>
+                  </div>
+                  ${f.phone ? `<a href="tel:${esc(f.phone)}" class="btn btn-soft btn-sm">📞</a>` : ''}
+                  <button class="btn btn-soft-green btn-sm" data-wa-farmer="${f.id}">💬</button>
+                  <button class="btn btn-primary btn-sm" data-pdf-farmer="${f.id}">${t('billPdfShort')}</button>
+                </div>
+              </div>`;
+            }).join('');
+      }
+
+      function renderFarmerLedger() {
+        const f = state.farmers.find(x => x.id === activeFarmerId);
+        if (!f) return closeModal('ledgerModal');
+        const fromD = $('ledFrom').value || '', toD = $('ledTo').value || '';
+        const st = farmerStats(f.id, fromD, toD);
+
+        $('ledName').textContent = f.name;
+        const isCust = partyType(f) === 'customer';
+        $('ledTypeBadge').textContent = isCust ? t('typeCustomer') : t('typeFarmer');
+        $('ledTypeBadge').className = 'badge ' + (isCust ? 'b-purple' : 'b-green');
+        $('ledMeta').textContent = [f.village, f.phone].filter(Boolean).join(' • ');
+        $('ledWork').textContent = fmtINR(st.work);
+        $('ledPaid').textContent = fmtINR(st.paid);
+        $('ledBal').textContent = fmtINR(st.bal);
+
+        const ws = state.works.filter(w => w.farmerId === f.id && (!fromD || w.date >= fromD) && (!toD || w.date <= toD)).map(w => ({ ...w, kind: 'work' }));
+        const ps = state.payments.filter(p => p.farmerId === f.id && (!fromD || p.date >= fromD) && (!toD || p.date <= toD)).map(p => ({ ...p, kind: 'pay' }));
+        const all = [...ws, ...ps].sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : (b.ts || 0) - (a.ts || 0));
+
+        $('ledTxList').innerHTML = all.length === 0
+          ? `<div class="empty-box" style="padding:14px;">${t('noData')}</div>`
+          : all.map(item => {
+              if (item.kind === 'work') {
+                return `<div class="list-item">
+                  <div>
+                    <div style="font-size:13px;font-weight:800;">${fmtDate(item.date)} • ${esc(item.equipName)}</div>
+                    <div style="font-size:11px;color:var(--muted);">${item.qty} ${unitLbl(item.unit)} × ₹${item.rate}${item.note ? ' • ' + esc(item.note) : ''}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:5px;">
+                    <b>${fmtINR(item.total)}</b>
+                    <button class="btn btn-soft-green btn-sm" data-preview-work="${item.id}">📄</button>
+                    <button class="btn btn-soft-blue btn-sm" data-edit-work="${item.id}">${t('editBtn')}</button>
+                    <button class="btn btn-soft-rose btn-sm" data-del-work="${item.id}">${t('delBtn')}</button>
+                  </div>
+                </div>`;
+              }
+              return `<div class="list-item" style="background:#f0fdf4;border-color:#bbf7d0;">
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:var(--primary-dark);">${fmtDate(item.date)} <span class="badge b-green">${t('optPay')} (${esc(item.mode)})</span></div>
+                  ${item.note ? `<div style="font-size:11px;color:#166534;">${esc(item.note)}</div>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;">
+                  <b class="text-green">- ${fmtINR(item.amount)}</b>
+                  <button class="btn btn-soft-blue btn-sm" data-edit-pay="${item.id}">${t('editBtn')}</button>
+                  <button class="btn btn-soft-rose btn-sm" data-del-pay="${item.id}">${t('delBtn')}</button>
+                </div>
+              </div>`;
+            }).join('');
+      }
+
+      function renderEquipment() {
+        $('equipmentList').innerHTML = state.equipment.map(e => `
+          <div class="list-item">
+            <div>
+              <div style="font-size:14px;font-weight:800;">${esc(e.name)}</div>
+              <div style="font-size:12px;color:var(--muted);">${unitLbl(e.unit)} • <b class="text-green">₹${e.rate}</b></div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn btn-soft-blue btn-sm" data-edit-eq="${e.id}">${t('editBtn')}</button>
+              <button class="btn btn-soft-rose btn-sm" data-del-eq="${e.id}">${t('delBtn')}</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderExpenses() {
+        if (!$('expMonthFilter').value) $('expMonthFilter').value = todayISO().slice(0, 7);
+        const m = $('expMonthFilter').value;
+        const list = state.expenses.filter(e => (e.date || '').startsWith(m)).sort((a, b) => b.date.localeCompare(a.date));
+        let ltr = 0, amt = 0;
+        list.forEach(e => { amt += Number(e.amount) || 0; if (e.cat === 'diesel') ltr += Number(e.liters) || 0; });
+        $('expSumLtr').textContent = (Math.round(ltr * 100) / 100) + ' L';
+        $('expSumAmt').textContent = fmtINR(amt);
+
+        $('expensesList').innerHTML = list.length === 0
+          ? `<div class="empty-box">${t('noData')}</div>`
+          : list.map(e => `<div class="list-item">
+              <div>
+                <div style="font-size:13px;font-weight:800;">${catLbl(e.cat)} ${e.cat === 'diesel' && e.liters ? `<span class="badge b-amber">${e.liters} L</span>` : ''}</div>
+                <div style="font-size:11px;color:var(--muted);">${fmtDate(e.date)}${e.note ? ' • ' + esc(e.note) : ''}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <b class="text-rose">${fmtINR(e.amount)}</b>
+                <button class="btn btn-soft-blue btn-sm" data-edit-exp="${e.id}">${t('editBtn')}</button>
+                <button class="btn btn-soft-rose btn-sm" data-del-exp="${e.id}">${t('delBtn')}</button>
+              </div>
+            </div>`).join('');
+      }
+
+      function getReportData() {
+        const fromD = $('repFrom').value || '2000-01-01';
+        const toD = $('repTo').value || '2099-12-31';
+        const tp = $('repType').value || 'all';
+        const pTp = $('repPartyType').value || 'all';
+        const fId = $('repFarmer').value || 'all';
+        const eId = $('repEquip').value || 'all';
+
+        const rows = [];
+        let rWork = 0, rPay = 0, rExp = 0;
+
+        if (tp === 'all' || tp === 'work') {
+          state.works.forEach(w => {
+            if (w.date < fromD || w.date > toD) return;
+            if (fId !== 'all' && w.farmerId !== fId) return;
+            if (eId !== 'all' && w.equipId !== eId) return;
+            const f = state.farmers.find(x => x.id === w.farmerId);
+            if (pTp !== 'all' && (!f || partyType(f) !== pTp)) return;
+            const amt = Number(w.total) || 0;
+            rWork += amt;
+            rows.push({ date: w.date, type: t('optWork'), details: `${f ? f.name : '-'} (${f ? partyTypeText(f) : '-'}) • ${w.equipName}`, qty: `${w.qty} ${unitLbl(w.unit)}`, amt, cls: '' });
+          });
+        }
+        if ((tp === 'all' || tp === 'payment') && eId === 'all') {
+          state.payments.forEach(p => {
+            if (p.date < fromD || p.date > toD) return;
+            if (fId !== 'all' && p.farmerId !== fId) return;
+            const f = state.farmers.find(x => x.id === p.farmerId);
+            if (pTp !== 'all' && (!f || partyType(f) !== pTp)) return;
+            const amt = Number(p.amount) || 0;
+            rPay += amt;
+            rows.push({ date: p.date, type: t('optPay'), details: `${f ? f.name : '-'} (${p.mode})`, qty: '-', amt, cls: 'text-green' });
+          });
+        }
+        if ((tp === 'all' || tp === 'expense') && fId === 'all' && pTp === 'all' && eId === 'all' && state.settings.enableExpenses !== false) {
+          state.expenses.forEach(e => {
+            if (e.date < fromD || e.date > toD) return;
+            const amt = Number(e.amount) || 0;
+            rExp += amt;
+            rows.push({ date: e.date, type: t('optExp'), details: `${catLbl(e.cat)}${e.note ? ' - ' + e.note : ''}`, qty: e.liters ? e.liters + ' L' : '-', amt, cls: 'text-rose' });
+          });
+        }
+        rows.sort((a, b) => b.date.localeCompare(a.date));
+        return { rows, rWork, rPay, rExp, net: rWork - rExp, fromD, toD };
+      }
+
+      function renderReports() {
+        if (!$('repFrom').value) $('repFrom').value = todayISO().slice(0, 7) + '-01';
+        if (!$('repTo').value) $('repTo').value = todayISO();
+
+        const pf = $('repFarmer').value || 'all', pe = $('repEquip').value || 'all';
+        $('repFarmer').innerHTML = `<option value="all">${t('optAll')}</option>` + state.farmers.map(f => `<option value="${f.id}">${esc(f.name)} (${partyTypeText(f)})</option>`).join('');
+        $('repEquip').innerHTML = `<option value="all">${t('optAll')}</option>` + state.equipment.map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('');
+        if ([...$('repFarmer').options].some(o => o.value === pf)) $('repFarmer').value = pf;
+        if ([...$('repEquip').options].some(o => o.value === pe)) $('repEquip').value = pe;
+
+        const d = getReportData();
+        $('rWork').textContent = fmtINR(d.rWork);
+        $('rPay').textContent = fmtINR(d.rPay);
+        $('rExp').textContent = fmtINR(d.rExp);
+        $('rNet').textContent = fmtINR(d.net);
+        $('rNet').className = 'stat-val ' + (d.net >= 0 ? 'text-green' : 'text-rose');
+
+        $('repTableBody').innerHTML = d.rows.length === 0
+          ? `<tr><td colspan="5" style="text-align:center;color:var(--muted);">${t('noData')}</td></tr>`
+          : d.rows.map(r => `<tr>
+              <td>${fmtDate(r.date)}</td>
+              <td>${esc(r.type)}</td>
+              <td>${esc(r.details)}</td>
+              <td class="text-right">${esc(r.qty)}</td>
+              <td class="text-right ${r.cls}"><b>${fmtINR(r.amt)}</b></td>
+            </tr>`).join('');
+      }
+
+      // ==================== MODAL OPENERS ====================
+      function toggleHMBox() { $('hmCalcBox').classList.toggle('hidden', $('wfUnit').value !== 'hour'); }
+      function syncQtyFromHM() {
+        const h = parseFloat($('wfHrs').value) || 0, m = parseFloat($('wfMins').value) || 0;
+        $('wfQty').value = Math.round((h + m / 60) * 100) / 100;
+        calcWorkPreview();
+      }
+      function calcWorkPreview() {
+        $('wfTotalPreview').textContent = fmtINR((parseFloat($('wfQty').value) || 0) * (parseFloat($('wfRate').value) || 0));
+      }
+
+      function setFarmerModalType(tp) {
+        const val = tp === 'customer' ? 'customer' : 'farmer';
+        $('ffType').value = val;
+        $('ffTypeFarmer').classList.toggle('active', val === 'farmer');
+        $('ffTypeCustomer').classList.toggle('active', val === 'customer');
+      }
+
+      function openWorkModal(workId = '', preFarmerId = '') {
+        $('workForm').reset();
+        $('wfId').value = workId;
+        $('workModalTitle').textContent = workId ? t('editBtn') : t('addWorkBtn');
+        $('wfFarmer').innerHTML = state.farmers.length === 0
+          ? `<option value="">-- ${t('noData')} --</option>`
+          : state.farmers.map(f => `<option value="${f.id}">${esc(f.name)} (${partyTypeText(f)})${f.village ? ' - ' + esc(f.village) : ''}</option>`).join('');
+        $('wfEquip').innerHTML = state.equipment.map(e => `<option value="${e.id}">${esc(e.name)} (₹${e.rate}/${unitLbl(e.unit)})</option>`).join('');
+
+        if (workId) {
+          const w = state.works.find(x => x.id === workId);
+          if (w) {
+            $('wfDate').value = w.date; $('wfFarmer').value = w.farmerId;
+            $('wfEquip').value = w.equipId || (state.equipment[0] ? state.equipment[0].id : '');
+            $('wfUnit').value = w.unit || 'bigha'; $('wfQty').value = w.qty; $('wfRate').value = w.rate; $('wfNote').value = w.note || '';
+            if (w.unit === 'hour') { $('wfHrs').value = Math.floor(w.qty); $('wfMins').value = Math.round((w.qty - Math.floor(w.qty)) * 60); }
+          }
+          $('wfPaidNowWrap').classList.add('hidden');
+        } else {
+          $('wfDate').value = todayISO();
+          if (preFarmerId) $('wfFarmer').value = preFarmerId;
+          $('wfPaidNowWrap').classList.remove('hidden');
+          const eq = state.equipment[0];
+          if (eq) { $('wfEquip').value = eq.id; $('wfUnit').value = eq.unit; $('wfRate').value = eq.rate; }
+          $('wfQty').value = 1; $('wfHrs').value = 1; $('wfMins').value = 0;
+        }
+        toggleHMBox(); calcWorkPreview(); openModal('workModal');
+      }
+
+      function openFarmerModal(id = '') {
+        $('farmerForm').reset(); $('ffId').value = id;
+        $('farmerModalTitle').textContent = id ? t('editBtn') : t('addPartyBtn');
+        if (id) {
+          const f = state.farmers.find(x => x.id === id);
+          if (f) {
+            setFarmerModalType(partyType(f));
+            $('ffName').value = f.name || ''; $('ffPhone').value = f.phone || '';
+            $('ffVillage').value = f.village || ''; $('ffOpening').value = f.opening || 0;
+          }
+        } else {
+          setFarmerModalType('farmer');
+        }
+        openModal('farmerModal');
+      }
+
+      function openPayModal(payId = '', preFarmerId = '') {
+        $('payForm').reset(); $('pfId').value = payId;
+        $('payModalTitle').textContent = payId ? t('editBtn') : t('addPayBtn');
+        $('pfFarmer').innerHTML = state.farmers.map(f => `<option value="${f.id}">${esc(f.name)} (${partyTypeText(f)} • ${t('dueLbl')}: ${fmtINR(farmerStats(f.id).bal)})</option>`).join('');
+        if (payId) {
+          const p = state.payments.find(x => x.id === payId);
+          if (p) { $('pfFarmer').value = p.farmerId; $('pfDate').value = p.date; $('pfAmt').value = p.amount; $('pfMode').value = p.mode || 'Cash'; $('pfNote').value = p.note || ''; }
+        } else {
+          $('pfDate').value = todayISO(); if (preFarmerId) $('pfFarmer').value = preFarmerId;
+        }
+        openModal('payModal');
+      }
+
+      function openEquipModal(id = '') {
+        $('equipForm').reset(); $('efId').value = id;
+        $('equipModalTitle').textContent = id ? t('editBtn') : t('addEquipBtn');
+        if (id) {
+          const e = state.equipment.find(x => x.id === id);
+          if (e) { $('efName').value = e.name; $('efUnit').value = e.unit; $('efRate').value = e.rate; }
+        }
+        openModal('equipModal');
+      }
+
+      function openExpModal(id = '') {
+        $('expForm').reset(); $('xfId').value = id;
+        $('expModalTitle').textContent = id ? t('editBtn') : t('addExpBtn');
+        if (id) {
+          const e = state.expenses.find(x => x.id === id);
+          if (e) { $('xfDate').value = e.date; $('xfCat').value = e.cat; $('xfAmt').value = e.amount; $('xfLiters').value = e.liters || ''; $('xfNote').value = e.note || ''; }
+        } else { $('xfDate').value = todayISO(); }
+        $('xfLitersWrap').classList.toggle('hidden', $('xfCat').value !== 'diesel');
+        openModal('expModal');
+      }
+
+      function openSettings() {
+        $('setBizName').value = state.business.name || '';
+        $('setOwner').value = state.business.owner || '';
+        $('setPhone').value = state.business.phone || '';
+        $('setAddr').value = state.business.address || '';
+        $('setTractorNo').value = state.business.tractorNo || '';
+        $('togExp').checked = state.settings.enableExpenses !== false;
+        openModal('settingsModal');
+      }
+
+      function loadSampleData() {
+        const td = todayISO(), d2 = daysAgoISO(2), d5 = daysAgoISO(5);
+        state.farmers = [
+          { id: 'f_1', name: 'रामलाल जाट', partyType: 'farmer', phone: '9829012345', village: 'बीदासर', opening: 0 },
+          { id: 'f_2', name: 'सुखराम गोदारा', partyType: 'farmer', phone: '9414056789', village: 'रामपुरा', opening: 500 },
+          { id: 'f_3', name: 'शर्मा बिल्डिंग मटेरियल', partyType: 'customer', phone: '9828011223', village: 'मुख्य बाज़ार', opening: 0 }
+        ];
+        state.works = [
+          { id: 'w_1', date: d5, farmerId: 'f_1', equipId: 'eq_reaper', equipName: 'रीपर (Reaper)', unit: 'bigha', qty: 6, rate: 100, total: 600, note: 'उत्तर वाला खेत', ts: Date.now() - 90000 },
+          { id: 'w_2', date: d2, farmerId: 'f_2', equipId: 'eq_karaha', equipName: 'कराहा (Land Leveller)', unit: 'hour', qty: 2.5, rate: 500, total: 1250, note: '2 घंटे 30 मिनट', ts: Date.now() - 50000 },
+          { id: 'w_3', date: td, farmerId: 'f_3', equipId: 'eq_water_tanker', equipName: 'पानी टैंकर (Water Tanker)', unit: 'trip', qty: 3, rate: 400, total: 1200, note: 'साइट पर पानी', ts: Date.now() - 10000 }
+        ];
+        state.payments = [
+          { id: 'p_1', date: d2, farmerId: 'f_1', amount: 400, mode: 'Cash', note: 'नकद जमा', ts: Date.now() - 40000 }
+        ];
+        state.expenses = [
+          { id: 'x_1', date: td, cat: 'diesel', amount: 1850, liters: 20, note: 'पंप से डीजल', ts: Date.now() }
+        ];
+        saveState(); closeModal('settingsModal'); renderActiveTab(); showToast(t('toastSample'));
+      }
+
+      // ==================== EVENTS ====================
+      function bindEvents() {
+        $('brandClick').addEventListener('click', openSettings);
+        $('openSettingsBtn').addEventListener('click', openSettings);
+        $('quickLangBtn').addEventListener('click', () => { state.settings.lang = state.settings.lang === 'hi' ? 'en' : 'hi'; saveState(); applyLanguage(); });
+        document.querySelectorAll('#desktopNav button, #mobileNav button').forEach(btn => btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab'))));
+        document.addEventListener('click', e => { const cl = e.target.closest('[data-close]'); if (cl) closeModal(cl.getAttribute('data-close')); });
+        $('confOkBtn').addEventListener('click', () => { closeModal('confirmModal'); if (typeof confirmCb === 'function') confirmCb(); });
+
+        // WhatsApp Format Chooser Modal Actions
+        $('waSendTextBtn').addEventListener('click', () => {
+          const phone = ($('waModalPhone').value || '').trim();
+          closeModal('waShareModal');
+          openWaUrl(activeWaPayload.text || state.business.name, phone);
+        });
+        $('waSendPdfBtn').addEventListener('click', () => {
+          const cs = typeof activeWaPayload.getCanvases === 'function' ? activeWaPayload.getCanvases() : [];
+          if (!cs || cs.length === 0) return;
+          const pdfBlob = canvasesToPdfBlob(cs);
+          const fname = (activeWaPayload.filename || 'bill') + '.pdf';
+          shareFileOrDownloadForWA(pdfBlob, fname, 'application/pdf', 'toastWaPdfAttach');
+        });
+        $('waSendPngBtn').addEventListener('click', () => {
+          const cs = typeof activeWaPayload.getCanvases === 'function' ? activeWaPayload.getCanvases() : [];
+          if (!cs || cs.length === 0) return;
+          cs[0].toBlob(pngBlob => {
+            if (!pngBlob) return;
+            const fname = (activeWaPayload.filename || 'bill') + '.png';
+            shareFileOrDownloadForWA(pngBlob, fname, 'image/png', 'toastWaPngAttach');
+          }, 'image/png');
+        });
+
+        // Bill Preview Modal Actions
+        $('bpDownloadPdfBtn').addEventListener('click', () => downloadDocPDF(activeDoc.canvases, activeDoc.filename));
+        $('bpDownloadPngBtn').addEventListener('click', () => downloadDocPNG(activeDoc.canvases, activeDoc.filename));
+        $('bpWaBtn').addEventListener('click', () => {
+          openWaChooser({
+            text: activeDoc.waText || state.business.name,
+            phone: activeDoc.waPhone || '',
+            filename: activeDoc.filename || 'bill',
+            getCanvases: () => activeDoc.canvases
+          });
+        });
+        $('bpPrintBtn').addEventListener('click', () => {
+          try {
+            const pa = $('print-area');
+            pa.innerHTML = '';
+            activeDoc.canvases.forEach(c => { const img = document.createElement('img'); img.src = c.toDataURL('image/jpeg', 0.95); pa.appendChild(img); });
+            window.print();
+          } catch (e) {
+            downloadDocPDF(activeDoc.canvases, activeDoc.filename);
+          }
+        });
+
+        // Dashboard
+        $('qaAddWork').addEventListener('click', () => openWorkModal());
+        $('qaAddPay').addEventListener('click', () => openPayModal());
+        $('qaAddFarmer').addEventListener('click', () => openFarmerModal());
+        $('qaLoadSample').addEventListener('click', () => openConfirm(t('confSampleTitle'), t('confSampleMsg'), loadSampleData));
+        $('qaAllWork').addEventListener('click', () => switchTab('work'));
+        $('qaAllFarmers').addEventListener('click', () => switchTab('farmers'));
+
+        // Work Form
+        $('btnAddWork').addEventListener('click', () => openWorkModal());
+        $('workSearch').addEventListener('input', renderWorkList);
+        $('workDateFilter').addEventListener('change', renderWorkList);
+        $('wfQuickFarmerBtn').addEventListener('click', () => openFarmerModal());
+        $('wfEquip').addEventListener('change', () => {
+          const eq = state.equipment.find(x => x.id === $('wfEquip').value);
+          if (eq) { $('wfUnit').value = eq.unit; $('wfRate').value = eq.rate; toggleHMBox(); calcWorkPreview(); }
+        });
+        $('wfUnit').addEventListener('change', () => { toggleHMBox(); calcWorkPreview(); });
+        $('wfHrs').addEventListener('input', syncQtyFromHM);
+        $('wfMins').addEventListener('input', syncQtyFromHM);
+        $('wfQty').addEventListener('input', calcWorkPreview);
+        $('wfRate').addEventListener('input', calcWorkPreview);
+        $('workForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = $('wfId').value, farmerId = $('wfFarmer').value, equipId = $('wfEquip').value;
+          const eq = state.equipment.find(x => x.id === equipId);
+          const qty = parseFloat($('wfQty').value) || 0, rate = parseFloat($('wfRate').value) || 0;
+          if (!farmerId || qty <= 0 || rate <= 0) return;
+          const obj = { date: $('wfDate').value || todayISO(), farmerId, equipId, equipName: eq ? eq.name : '-', unit: $('wfUnit').value, qty, rate, total: Math.round(qty * rate * 100) / 100, note: $('wfNote').value.trim() };
+          if (id) { const w = state.works.find(x => x.id === id); if (w) Object.assign(w, obj); }
+          else {
+            state.works.push({ id: 'w_' + Date.now(), ...obj, ts: Date.now() });
+            const pn = parseFloat($('wfPaidNow').value) || 0;
+            if (pn > 0) state.payments.push({ id: 'p_' + (Date.now() + 1), date: obj.date, farmerId, amount: pn, mode: 'Cash', note: obj.equipName, ts: Date.now() + 1 });
+          }
+          saveState(); closeModal('workModal'); renderActiveTab(); showToast(t('toastSaved'));
+        });
+
+        // Parties (Farmers / Customers)
+        $('btnAddFarmer').addEventListener('click', () => openFarmerModal());
+        $('farmerSearch').addEventListener('input', renderFarmers);
+        $('ffTypeFarmer').addEventListener('click', () => setFarmerModalType('farmer'));
+        $('ffTypeCustomer').addEventListener('click', () => setFarmerModalType('customer'));
+        document.querySelectorAll('[data-ptypefilter]').forEach(b => b.addEventListener('click', () => {
+          partyTypeFilter = b.getAttribute('data-ptypefilter');
+          document.querySelectorAll('[data-ptypefilter]').forEach(x => x.classList.toggle('active', x === b));
+          renderFarmers();
+        }));
+        document.querySelectorAll('[data-ffilter]').forEach(b => b.addEventListener('click', () => {
+          farmerFilter = b.getAttribute('data-ffilter');
+          document.querySelectorAll('[data-ffilter]').forEach(x => x.classList.toggle('active', x === b));
+          renderFarmers();
+        }));
+        $('farmerForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = $('ffId').value;
+          const obj = {
+            partyType: $('ffType').value === 'customer' ? 'customer' : 'farmer',
+            name: $('ffName').value.trim(),
+            phone: $('ffPhone').value.trim(),
+            village: $('ffVillage').value.trim(),
+            opening: parseFloat($('ffOpening').value) || 0
+          };
+          if (!obj.name) return;
+          if (id) { const f = state.farmers.find(x => x.id === id); if (f) Object.assign(f, obj); }
+          else {
+            const nf = { id: 'f_' + Date.now(), ...obj };
+            state.farmers.push(nf);
+            if (!$('workModal').classList.contains('hidden')) {
+              $('wfFarmer').insertAdjacentHTML('beforeend', `<option value="${nf.id}">${esc(nf.name)} (${partyTypeText(nf)})</option>`);
+              $('wfFarmer').value = nf.id;
+            }
+          }
+          saveState(); closeModal('farmerModal'); renderActiveTab(); showToast(t('toastSaved'));
+        });
+
+        // Ledger
+        $('ledFrom').addEventListener('change', renderFarmerLedger);
+        $('ledTo').addEventListener('change', renderFarmerLedger);
+        $('ledClearRange').addEventListener('click', () => { $('ledFrom').value = ''; $('ledTo').value = ''; renderFarmerLedger(); });
+        $('ledEditBtn').addEventListener('click', () => openFarmerModal(activeFarmerId));
+        $('ledDelBtn').addEventListener('click', () => {
+          const id = activeFarmerId;
+          openConfirm(t('confDelTitle'), t('confDelMsg'), () => {
+            state.farmers = state.farmers.filter(f => f.id !== id);
+            state.works = state.works.filter(w => w.farmerId !== id);
+            state.payments = state.payments.filter(p => p.farmerId !== id);
+            activeFarmerId = null; saveState(); closeModal('ledgerModal'); renderActiveTab(); showToast(t('toastDel'));
+          });
+        });
+        $('ledAddWorkBtn').addEventListener('click', () => openWorkModal('', activeFarmerId));
+        $('ledAddPayBtn').addEventListener('click', () => openPayModal('', activeFarmerId));
+        $('ledWaBtn').addEventListener('click', () => {
+          const f = state.farmers.find(x => x.id === activeFarmerId);
+          if (!f) return;
+          const fromD = $('ledFrom').value || '', toD = $('ledTo').value || '';
+          const wa = buildFarmerWaText(activeFarmerId, fromD, toD);
+          openWaChooser({
+            text: wa.text,
+            phone: wa.phone,
+            filename: `godara_krishi_software_bill_${f.name.replace(/\s+/g, '_')}_${todayISO()}`,
+            getCanvases: () => buildFarmerBillCanvases(activeFarmerId, fromD, toD)
+          });
+        });
+        $('ledPdfBtn').addEventListener('click', () => {
+          const f = state.farmers.find(x => x.id === activeFarmerId);
+          if (!f) return;
+          const cs = buildFarmerBillCanvases(activeFarmerId, $('ledFrom').value || '', $('ledTo').value || '');
+          downloadDocPDF(cs, `godara_krishi_software_bill_${f.name.replace(/\s+/g, '_')}_${todayISO()}`);
+        });
+        $('ledPreviewBtn').addEventListener('click', () => {
+          const f = state.farmers.find(x => x.id === activeFarmerId);
+          if (!f) return;
+          const fromD = $('ledFrom').value || '', toD = $('ledTo').value || '';
+          const cs = buildFarmerBillCanvases(activeFarmerId, fromD, toD);
+          const wa = buildFarmerWaText(activeFarmerId, fromD, toD);
+          openBillPreview(cs, `godara_krishi_software_bill_${f.name.replace(/\s+/g, '_')}_${todayISO()}`, wa.text, wa.phone);
+        });
+
+        // Payments
+        $('payForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = $('pfId').value;
+          const obj = { farmerId: $('pfFarmer').value, date: $('pfDate').value || todayISO(), amount: parseFloat($('pfAmt').value) || 0, mode: $('pfMode').value, note: $('pfNote').value.trim() };
+          if (!obj.farmerId || obj.amount <= 0) return;
+          if (id) { const p = state.payments.find(x => x.id === id); if (p) Object.assign(p, obj); }
+          else state.payments.push({ id: 'p_' + Date.now(), ...obj, ts: Date.now() });
+          saveState(); closeModal('payModal'); renderActiveTab(); showToast(t('toastSaved'));
+        });
+
+        // Equipment
+        $('btnAddEquip').addEventListener('click', () => openEquipModal());
+        $('btnSyncEquip').addEventListener('click', () => {
+          state.equipment = mergeDefaultEquipment(state.equipment, true);
+          saveState(); renderEquipment(); showToast(t('toastSynced'));
+        });
+        $('equipForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = $('efId').value;
+          const obj = { name: $('efName').value.trim(), unit: $('efUnit').value, rate: parseFloat($('efRate').value) || 0 };
+          if (!obj.name || obj.rate <= 0) return;
+          if (id) { const eq = state.equipment.find(x => x.id === id); if (eq) Object.assign(eq, obj); }
+          else state.equipment.push({ id: 'eq_' + Date.now(), ...obj });
+          saveState(); closeModal('equipModal'); renderActiveTab(); showToast(t('toastSaved'));
+        });
+
+        // Expenses
+        $('expMonthFilter').addEventListener('change', renderExpenses);
+        $('btnAddExp').addEventListener('click', () => openExpModal());
+        $('xfCat').addEventListener('change', () => $('xfLitersWrap').classList.toggle('hidden', $('xfCat').value !== 'diesel'));
+        $('expForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = $('xfId').value;
+          const obj = { date: $('xfDate').value || todayISO(), cat: $('xfCat').value, amount: parseFloat($('xfAmt').value) || 0, liters: $('xfCat').value === 'diesel' ? (parseFloat($('xfLiters').value) || 0) : 0, note: $('xfNote').value.trim() };
+          if (obj.amount <= 0) return;
+          if (id) { const x = state.expenses.find(i => i.id === id); if (x) Object.assign(x, obj); }
+          else state.expenses.push({ id: 'x_' + Date.now(), ...obj, ts: Date.now() });
+          saveState(); closeModal('expModal'); renderActiveTab(); showToast(t('toastSaved'));
+        });
+
+        // Delegated Clicks
+        document.addEventListener('click', e => {
+          const opF = e.target.closest('[data-open-farmer]');
+          if (opF) { activeFarmerId = opF.getAttribute('data-open-farmer'); $('ledFrom').value = ''; $('ledTo').value = ''; openModal('ledgerModal'); renderFarmerLedger(); return; }
+          const waF = e.target.closest('[data-wa-farmer]');
+          if (waF) {
+            const fId = waF.getAttribute('data-wa-farmer');
+            const f = state.farmers.find(x => x.id === fId);
+            if (!f) return;
+            const wa = buildFarmerWaText(fId);
+            openWaChooser({
+              text: wa.text,
+              phone: wa.phone,
+              filename: `godara_krishi_software_bill_${f.name.replace(/\s+/g, '_')}_${todayISO()}`,
+              getCanvases: () => buildFarmerBillCanvases(fId)
+            });
+            return;
+          }
+          const pdfF = e.target.closest('[data-pdf-farmer]');
+          if (pdfF) {
+            const fId = pdfF.getAttribute('data-pdf-farmer');
+            const f = state.farmers.find(x => x.id === fId);
+            if (!f) return;
+            const cs = buildFarmerBillCanvases(fId);
+            const wa = buildFarmerWaText(fId);
+            openBillPreview(cs, `godara_krishi_software_bill_${f.name.replace(/\s+/g, '_')}_${todayISO()}`, wa.text, wa.phone);
+            return;
+          }
+          const waW = e.target.closest('[data-wa-work]');
+          if (waW) {
+            const wId = waW.getAttribute('data-wa-work');
+            const w = state.works.find(x => x.id === wId);
+            if (!w) return;
+            const f = state.farmers.find(x => x.id === w.farmerId);
+            const waText = `*${state.business.name}*\n${f ? partyTypeText(f) : t('partyLbl')}: ${f ? f.name : '-'}\n${fmtDate(w.date)}: ${w.equipName} (${w.qty} ${unitLbl(w.unit)} × ₹${w.rate}) = *${fmtINR(w.total)}*`;
+            openWaChooser({
+              text: waText,
+              phone: f ? f.phone : '',
+              filename: `godara_krishi_software_receipt_${w.date}`,
+              getCanvases: () => buildSingleWorkCanvas(wId)
+            });
+            return;
+          }
+          const preW = e.target.closest('[data-preview-work]');
+          if (preW) {
+            const wId = preW.getAttribute('data-preview-work');
+            const w = state.works.find(x => x.id === wId);
+            if (!w) return;
+            const f = state.farmers.find(x => x.id === w.farmerId);
+            const cs = buildSingleWorkCanvas(wId);
+            const waText = `*${state.business.name}*\n${f ? partyTypeText(f) : t('partyLbl')}: ${f ? f.name : '-'}\n${fmtDate(w.date)}: ${w.equipName} (${w.qty} ${unitLbl(w.unit)} × ₹${w.rate}) = *${fmtINR(w.total)}*`;
+            openBillPreview(cs, `godara_krishi_software_receipt_${w.date}`, waText, f ? f.phone : '');
+            return;
+          }
+          const eW = e.target.closest('[data-edit-work]');
+          if (eW) return openWorkModal(eW.getAttribute('data-edit-work'));
+          const dW = e.target.closest('[data-del-work]');
+          if (dW) { const id = dW.getAttribute('data-del-work'); return openConfirm(t('confDelTitle'), t('confDelMsg'), () => { state.works = state.works.filter(x => x.id !== id); saveState(); renderActiveTab(); showToast(t('toastDel')); }); }
+          const eP = e.target.closest('[data-edit-pay]');
+          if (eP) return openPayModal(eP.getAttribute('data-edit-pay'));
+          const dP = e.target.closest('[data-del-pay]');
+          if (dP) { const id = dP.getAttribute('data-del-pay'); return openConfirm(t('confDelTitle'), t('confDelMsg'), () => { state.payments = state.payments.filter(x => x.id !== id); saveState(); renderActiveTab(); showToast(t('toastDel')); }); }
+          const eEq = e.target.closest('[data-edit-eq]');
+          if (eEq) return openEquipModal(eEq.getAttribute('data-edit-eq'));
+          const dEq = e.target.closest('[data-del-eq]');
+          if (dEq) { const id = dEq.getAttribute('data-del-eq'); return openConfirm(t('confDelTitle'), t('confDelMsg'), () => { state.equipment = state.equipment.filter(x => x.id !== id); saveState(); renderActiveTab(); showToast(t('toastDel')); }); }
+          const eEx = e.target.closest('[data-edit-exp]');
+          if (eEx) return openExpModal(eEx.getAttribute('data-edit-exp'));
+          const dEx = e.target.closest('[data-del-exp]');
+          if (dEx) { const id = dEx.getAttribute('data-del-exp'); return openConfirm(t('confDelTitle'), t('confDelMsg'), () => { state.expenses = state.expenses.filter(x => x.id !== id); saveState(); renderActiveTab(); showToast(t('toastDel')); }); }
+        });
+
+        // Reports
+        ['repFrom', 'repTo', 'repType', 'repPartyType', 'repFarmer', 'repEquip'].forEach(id => $(id).addEventListener('change', renderReports));
+        $('btnResetRep').addEventListener('click', () => {
+          $('repFrom').value = todayISO().slice(0, 7) + '-01'; $('repTo').value = todayISO();
+          $('repType').value = 'all'; $('repPartyType').value = 'all'; $('repFarmer').value = 'all'; $('repEquip').value = 'all'; renderReports();
+        });
+        document.querySelectorAll('[data-preset]').forEach(btn => btn.addEventListener('click', () => {
+          const p = btn.getAttribute('data-preset'), td = todayISO();
+          if (p === 'today') { $('repFrom').value = td; $('repTo').value = td; }
+          else if (p === 'week') { $('repFrom').value = daysAgoISO(6); $('repTo').value = td; }
+          else if (p === 'thisMonth') { $('repFrom').value = td.slice(0, 7) + '-01'; $('repTo').value = td; }
+          else if (p === 'lastMonth') {
+            const d = new Date();
+            const f = new Date(d.getFullYear(), d.getMonth() - 1, 1), l = new Date(d.getFullYear(), d.getMonth(), 0);
+            $('repFrom').value = new Date(f.getTime() - f.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            $('repTo').value = new Date(l.getTime() - l.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+          } else { $('repFrom').value = '2020-01-01'; $('repTo').value = td; }
+          renderReports();
+        }));
+        $('btnPdfRep').addEventListener('click', () => {
+          const d = getReportData();
+          const cs = buildReportCanvases();
+          const waText = `*${state.business.name}*\n${fmtDate(d.fromD)} - ${fmtDate(d.toD)}\n${t('optWork')}: ${fmtINR(d.rWork)}\n${t('optPay')}: ${fmtINR(d.rPay)}\n${t('optExp')}: ${fmtINR(d.rExp)}\n*${t('netProfit')}: ${fmtINR(d.net)}*`;
+          openBillPreview(cs, `godara_krishi_software_report_${d.fromD}_to_${d.toD}`, waText, '');
+        });
+        $('btnCsvRep').addEventListener('click', () => {
+          const d = getReportData();
+          const lines = ['"Date","Type","Details","Qty","Amount"'];
+          d.rows.forEach(r => lines.push(`"${r.date}","${r.type}","${String(r.details).replace(/"/g, '""')}","${r.qty}",${r.amt}`));
+          downloadBlob(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `godara_krishi_software_report_${d.fromD}_to_${d.toD}.csv`);
+        });
+        $('btnWaRep').addEventListener('click', () => {
+          const d = getReportData();
+          const fId = $('repFarmer').value || 'all';
+          const selF = fId !== 'all' ? state.farmers.find(x => x.id === fId) : null;
+          const msg = `*${state.business.name}*\n${fmtDate(d.fromD)} - ${fmtDate(d.toD)}\n${t('optWork')}: ${fmtINR(d.rWork)}\n${t('optPay')}: ${fmtINR(d.rPay)}\n${t('optExp')}: ${fmtINR(d.rExp)}\n*${t('netProfit')}: ${fmtINR(d.net)}*`;
+          openWaChooser({
+            text: msg,
+            phone: selF ? (selF.phone || '') : '',
+            filename: `godara_krishi_software_report_${d.fromD}_to_${d.toD}`,
+            getCanvases: () => buildReportCanvases()
+          });
+        });
+
+        // Settings
+        $('setLangHi').addEventListener('click', () => { state.settings.lang = 'hi'; saveState(); applyLanguage(); });
+        $('setLangEn').addEventListener('click', () => { state.settings.lang = 'en'; saveState(); applyLanguage(); });
+        $('btnSaveSettings').addEventListener('click', () => {
+          state.business.name = $('setBizName').value.trim() || t('defaultBizName');
+          state.business.owner = $('setOwner').value.trim();
+          state.business.phone = $('setPhone').value.trim();
+          state.business.address = $('setAddr').value.trim();
+          state.business.tractorNo = $('setTractorNo').value.trim();
+          saveState(); closeModal('settingsModal'); applyLanguage(); showToast(t('toastSaved'));
+        });
+        $('togExp').addEventListener('change', e => { state.settings.enableExpenses = e.target.checked; saveState(); applyToggles(); });
+        $('btnExportJson').addEventListener('click', () => {
+          downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), `godara_krishi_software_backup_${todayISO()}.json`);
+          showToast(t('toastBackup'));
+        });
+        $('importJsonInput').addEventListener('change', e => {
+          const f = e.target.files[0]; if (!f) return;
+          const r = new FileReader();
+          r.onload = ev => {
+            try {
+              const p = JSON.parse(ev.target.result);
+              if (p && Array.isArray(p.farmers)) {
+                const def = defaultState();
+                state = {
+                  ...def, ...p,
+                  equipment: mergeDefaultEquipment(p.equipment || p.implements || [], false),
+                  farmers: p.farmers.map(x => ({ ...x, partyType: x.partyType === 'customer' ? 'customer' : 'farmer' }))
+                };
+                saveState(); closeModal('settingsModal'); applyLanguage(); showToast(t('toastRestored'));
+              } else showToast(t('toastBadFile'));
+            } catch { showToast(t('toastBadFile')); }
+            e.target.value = '';
+          };
+          r.readAsText(f);
+        });
+        $('btnLoadSampleSet').addEventListener('click', () => openConfirm(t('confSampleTitle'), t('confSampleMsg'), loadSampleData));
+        $('btnResetAll').addEventListener('click', () => {
+          closeModal('settingsModal');
+          openConfirm(t('confResetTitle'), t('confResetMsg'), () => { state = defaultState(); saveState(); applyLanguage(); showToast(t('toastReset')); });
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        bindEvents();
+        applyLanguage();
+      });
+    })();
+  </script>
+</body>
+</html>
